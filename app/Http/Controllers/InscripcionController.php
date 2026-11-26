@@ -108,11 +108,39 @@ class InscripcionController extends Controller
                 ->with('error', 'No tienes una inscripción activa; no hay horario para descargar.');
         }
 
+        return $this->generarHorarioPdf($alumno, $inscripcion);
+    }
+
+    /**
+     * Descarga el horario de una inscripción específica (historial).
+     * Solo el propio alumno; requiere permiso `inscripciones.ver`.
+     */
+    public function descargarHorarioInscripcion(Inscripcion $inscripcion): Response|RedirectResponse
+    {
+        Gate::authorize('horario', $inscripcion);
+
+        $alumno = $inscripcion->alumno->loadMissing(['usuario', 'carrera']);
+        $inscripcion->loadMissing([
+            'grupo.actividad.departamento',
+            'grupo.semestre',
+            'grupo.instructor.usuario',
+            'grupo.ubicacion',
+            'grupo.horarios.dia',
+        ]);
+
+        return $this->generarHorarioPdf($alumno, $inscripcion);
+    }
+
+    /**
+     * Genera el PDF del horario para una inscripción dada.
+     */
+    private function generarHorarioPdf(Alumno $alumno, Inscripcion $inscripcion): Response
+    {
         return Pdf::loadView('pdf.horario-alumno', [
-            'alumno' => $alumno->loadMissing(['usuario', 'carrera']),
+            'alumno' => $alumno,
             'inscripcion' => $inscripcion,
             'generadoEl' => now(),
-        ])->setPaper('letter')->download("horario-{$alumno->num_control}.pdf");
+        ])->setPaper('letter')->download("horario-{$alumno->num_control}-{$inscripcion->id_inscripcion}.pdf");
     }
 
     /**

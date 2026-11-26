@@ -66,7 +66,9 @@
                 </div>
             </dl>
             <div class="flex flex-wrap items-center justify-end gap-3 border-t border-green-100 px-5 py-3">
-                <x-boton :href="route('inscripciones.horario.pdf')" variante="secundario" icono="descargar" compacto>Descargar horario PDF</x-boton>
+                @can('horario', $inscripcion)
+                    <x-boton :href="route('inscripciones.horario-inscripcion.pdf', $inscripcion)" variante="secundario" icono="descargar" compacto>Descargar horario PDF</x-boton>
+                @endcan
                 @can('baja', $inscripcion)
                     <form method="POST" action="{{ route('inscripciones.baja', $inscripcion) }}"
                           onsubmit="return confirm('¿Cancelar tu inscripción a {{ e($inscripcion->grupo->actividad->nombre) }}? Se conservará en tu historial.')">
@@ -93,6 +95,7 @@
                             <th class="px-4 py-3">Fecha</th>
                             <th class="px-4 py-3 text-center">Estatus</th>
                             <th class="px-4 py-3">Calificación</th>
+                            <th class="px-4 py-3 text-center">Horario</th>
                             <th class="px-4 py-3 text-center">Constancia</th>
                         </tr>
                     </thead>
@@ -117,6 +120,13 @@
                                     @else
                                         <span class="text-slate-400">—</span>
                                     @endif
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    @can('horario', $registro)
+                                        <x-boton :href="route('inscripciones.horario-inscripcion.pdf', $registro)" variante="secundario" icono="descargar" compacto>Horario</x-boton>
+                                    @else
+                                        <span class="text-slate-400">—</span>
+                                    @endcan
                                 </td>
                                 <td class="px-4 py-3 text-center">
                                     @if ($registro->estatus === 'aprobado' && $registro->calificacion)

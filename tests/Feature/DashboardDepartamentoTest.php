@@ -124,18 +124,33 @@ it('muestra al administrador el dashboard general de todos los departamentos', f
         ->and($dashboard['gruposRecientes'])->toHaveCount(3);
 });
 
-it('no muestra el dashboard al instructor ni al alumno', function () {
-    $usuarios = [
-        Escenarios::usuario('instructor', $this->sistemas),
-        Escenarios::usuario('alumno'),
-    ];
+it('muestra el dashboard al instructor con sus grupos', function () {
+    // Usar el instructor que ya tiene grupos asignados en beforeEach
+    $respuesta = $this->actingAs($this->instructor)
+        ->get('/panel')
+        ->assertOk()
+        ->assertSee('Mi dashboard')
+        ->assertSee('Ajedrez')
+        ->assertSee('Mis grupos');
 
-    foreach ($usuarios as $usuario) {
-        $respuesta = $this->actingAs($usuario)->get('/panel')->assertOk()
-            ->assertDontSee('Dashboard del departamento');
+    $dashboard = $respuesta->viewData('dashboard');
 
-        expect($respuesta->viewData('dashboard'))->toBeNull();
-    }
+    expect($dashboard)->not->toBeNull()
+        ->and($dashboard['tipo'])->toBe('instructor')
+        ->and($dashboard['totalGrupos'])->toBe(1)
+        ->and($dashboard['totalAlumnos'])->toBe(1)
+        ->and($dashboard['totalInscripcionesActivas'])->toBe(1)
+        ->and($dashboard['misGrupos'])->toHaveCount(1);
+});
+
+it('no muestra el dashboard al alumno', function () {
+    $alumno = Escenarios::usuario('alumno');
+
+    $respuesta = $this->actingAs($alumno)->get('/panel')->assertOk()
+        ->assertDontSee('Dashboard del departamento')
+        ->assertDontSee('Mi dashboard');
+
+    expect($respuesta->viewData('dashboard'))->toBeNull();
 });
 
 it('no muestra el dashboard al coordinador sin departamento', function () {
@@ -149,9 +164,9 @@ it('no muestra el dashboard al coordinador sin departamento', function () {
         ->assertViewHas('dashboard', null);
 });
 
-it('asigna el permiso de dashboard al administrador y al coordinador', function () {
+it('asigna el permiso de dashboard al administrador, coordinador e instructor', function () {
     expect(Role::findByName('coordinador')->hasPermissionTo('dashboard.ver'))->toBeTrue()
         ->and(Role::findByName('administrador')->hasPermissionTo('dashboard.ver'))->toBeTrue()
-        ->and(Role::findByName('instructor')->hasPermissionTo('dashboard.ver'))->toBeFalse()
+        ->and(Role::findByName('instructor')->hasPermissionTo('dashboard.ver'))->toBeTrue()
         ->and(Role::findByName('alumno')->hasPermissionTo('dashboard.ver'))->toBeFalse();
 });

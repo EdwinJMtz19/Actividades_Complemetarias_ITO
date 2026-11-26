@@ -15,6 +15,9 @@ use App\Http\Controllers\RolController;
 use App\Http\Controllers\SemestreController;
 use App\Http\Controllers\UbicacionController;
 use App\Http\Controllers\UsuarioController;
+use App\Mail\InscripcionConfirmada;
+use App\Models\Inscripcion;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -52,7 +55,24 @@ Route::middleware(['auth', 'usuario.activo'])->group(function () {
     Route::get('inscripciones/{inscripcion}/constancia.pdf', [InscripcionController::class, 'descargarConstancia'])
         ->middleware('permission:inscripciones.ver')->name('inscripciones.constancia.pdf');
 
-    // Módulos limitados por rol/permiso y, para coordinadores, por departamento asignado.
+    // Sprint 7 - horario de una inscripción específica (HU-26). Solo el propio alumno, cualquier estado.
+    Route::get('inscripciones/{inscripcion}/horario.pdf', [InscripcionController::class, 'descargarHorarioInscripcion'])
+        ->middleware('permission:inscripciones.ver')->name('inscripciones.horario-inscripcion.pdf');
+
+    // Test temporal de correo real (requiere .env con SMTP y auth)
+    Route::get('test-email', function () {
+        $inscripcion = Inscripcion::with([
+            'alumno.usuario', 'grupo.actividad', 'grupo.instructor.usuario',
+            'grupo.ubicacion', 'grupo.horarios.dia',
+        ])->first();
+        if (! $inscripcion) {
+            return 'No hay inscripciones para probar';
+        }
+        Mail::to('em556494@gmail.com')
+            ->send(new InscripcionConfirmada($inscripcion));
+
+        return 'Correo de prueba enviado (revisa spam)';
+    })->middleware('auth');
     Route::middleware('departamento.asignado')->group(function () {
         Route::patch('usuarios/{usuario}/estado', [UsuarioController::class, 'toggle'])->name('usuarios.toggle');
         Route::resource('usuarios', UsuarioController::class)->parameters(['usuarios' => 'usuario']);

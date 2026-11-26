@@ -67,14 +67,29 @@ it('manda al login a los invitados', function () {
     $this->get(route('inscripciones.horario.pdf'))->assertRedirect('/login');
 });
 
-it('descarga el horario del alumno en PDF', function () {
+it('descarga el horario del alumno en PDF (inscripción activa)', function () {
     $respuesta = $this->actingAs($this->alumno)
         ->get(route('inscripciones.horario.pdf'))
         ->assertOk()
-        ->assertDownload('horario-20230001.pdf');
+        ->assertDownload('horario-20230001-1.pdf');
 
     expect($respuesta->headers->get('content-type'))->toContain('application/pdf')
         ->and(str_starts_with($respuesta->getContent(), '%PDF'))->toBeTrue();
+});
+
+it('descarga el horario de una inscripción específica del historial', function () {
+    // Crear una segunda inscripción (historial)
+    $inscripcionHistorial = Inscripcion::create([
+        'id_alumno' => $this->alumno->id,
+        'id_grupo' => $this->grupo->id_grupo,
+        'fecha_inscripcion' => now(),
+        'estatus' => 'aprobado',
+    ]);
+
+    $respuesta = $this->actingAs($this->alumno)
+        ->get(route('inscripciones.horario-inscripcion.pdf', $inscripcionHistorial))
+        ->assertOk()
+        ->assertDownload("horario-20230001-{$inscripcionHistorial->id_inscripcion}.pdf");
 });
 
 it('incluye los datos del alumno y los bloques de horario en el documento', function () {
@@ -161,7 +176,7 @@ it('muestra el botón de descarga al alumno con inscripción activa', function (
         ->get(route('inscripciones.index'))
         ->assertOk()
         ->assertSee('Descargar horario PDF')
-        ->assertSee(route('inscripciones.horario.pdf'), false);
+        ->assertSee(route('inscripciones.horario-inscripcion.pdf', 1), false);
 
     $this->actingAs($this->sinInscripcion)
         ->get(route('inscripciones.index'))

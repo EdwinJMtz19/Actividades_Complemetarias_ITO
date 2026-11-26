@@ -87,7 +87,7 @@ class RolesYPermisosSeeder extends Seeder
                 'dashboard.ver',
             ],
             // Consulta y califica solo sus propios grupos (el alcance lo aplica InscripcionPolicy).
-            'instructor' => ['grupos.ver', 'calificaciones.ver', 'calificaciones.editar'],
+            'instructor' => ['grupos.ver', 'calificaciones.ver', 'calificaciones.editar', 'dashboard.ver'],
             // Consulta el catálogo de su carrera, los grupos, se inscribe (HU-17) y cancela su
             // propia inscripción (HU-19); la política comprueba que la inscripción sea suya.
             'alumno' => ['actividades.ver', 'grupos.ver', 'inscripciones.ver', 'inscripciones.crear', 'inscripciones.baja'],

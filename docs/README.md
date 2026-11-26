@@ -30,6 +30,7 @@ En la raíz del repositorio: [`README.md`](../README.md) (entrada pública),
 | 5 · Calificaciones y créditos | [Técnico](sprints/sprint-05-calificaciones.md) |
 | 6 · Dashboards por rol y reportes | [Técnico](sprints/sprint-06-dashboards.md) |
 | 7 · Generación de documentos | [Técnico](sprints/sprint-07-documentos.md) |
+| 4 a 7 · Capítulo IV (documento académico) | [Sprints 4–7](sprints/capitulo-4-sprints.md) |
 
 ## Estado actual
 

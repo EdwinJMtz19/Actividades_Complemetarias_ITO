@@ -7,6 +7,22 @@ Tipos: `sprint` · `cambio` · `fix` · `infra` · `documentación`.
 
 ---
 
+## 2026-11-19 · documentación
+
+**Resumen:** se redactó el capítulo IV, secciones 4.9 a 4.12, para documentar los sprints 4 a 7 en el formato del documento académico. Incluye Sprint Backlog, historias de usuario, tarjetas CRC, interfaces con marcadores de captura y pruebas básicas P-40 a P-85. Se dejó una nota de alcance sobre HU-24 (cierre real en el Sprint 7) y sobre HU-07 (sin implementación en el repositorio). Las horas y los responsables quedaron como propuesta por confirmar.
+
+**Cambios:**
+
+| Archivo | Qué cambió |
+|---|---|
+| `docs/sprints/capitulo-4-sprints.md` | Documento nuevo con las secciones 4.9 a 4.12, tablas 15 a 22, figuras 21 a 42 y anexo interno de capturas pendientes. |
+| `docs/README.md` | Enlace al capítulo IV en la tabla de documentos por sprint. |
+| `docs/bitacora.md` | Esta entrada. |
+
+**Verificación:** revisión de numeración: 8 tablas, 22 figuras y 46 pruebas (P-40 a P-85). No se modificó código, por lo que no se ejecutaron pruebas ni Pint.
+
+---
+
 ## 2026-11-17 · sprint
 
 **Resumen:** HU-27 del Sprint 7: constancia de acreditación en PDF. Se agregó `InscripcionController@descargarConstancia`, la ruta `GET inscripciones/{inscripcion}/constancia.pdf` protegida con `inscripciones.ver`, la habilidad `constancia` de `InscripcionPolicy`, la vista `pdf/constancia-acreditacion`, el botón «PDF» en la columna «Constancia» del historial y 7 pruebas. Solo se genera para inscripciones aprobadas del propio alumno.

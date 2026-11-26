@@ -17,10 +17,16 @@ class PanelController extends Controller
     {
         $usuario = $request->user()->load(['alumno.carrera', 'instructor.departamento', 'coordinacion.departamento']);
 
+        $dashboard = match (true) {
+            $usuario->esAdministrador() || $usuario->esCoordinador() => $this->dashboardDepartamento($usuario),
+            $usuario->hasRole('instructor') => $this->dashboardInstructor($usuario),
+            default => null,
+        };
+
         return view('panel', [
             'usuario' => $usuario,
             'rol' => $usuario->getRoleNames()->first(),
-            'dashboard' => $this->dashboardDepartamento($usuario),
+            'dashboard' => $dashboard,
         ]);
     }
 
@@ -78,6 +84,45 @@ class PanelController extends Controller
                 ->with(['actividad', 'instructor.usuario', 'semestre', 'horarios.dia'])
                 ->orderByDesc('id_grupo')
                 ->limit(5)
+                ->get(),
+        ];
+    }
+
+    /**
+     * Dashboard para instructor: sus grupos, alumnos y métricas básicas.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function dashboardInstructor(User $usuario): ?array
+    {
+        if (! $usuario->can('dashboard.ver') || ! $usuario->instructor) {
+            return null;
+        }
+
+        $instructorId = $usuario->instructor->id_instructor;
+
+        $grupos = Grupo::query()
+            ->where('id_instructor', $instructorId)
+            ->with(['actividad', 'semestre', 'horarios.dia']);
+
+        $inscripciones = Inscripcion::query()
+            ->whereHas('grupo', fn ($q) => $q->where('id_instructor', $instructorId))
+            ->with(['alumno.usuario', 'alumno.carrera', 'calificacion']);
+
+        $activas = (clone $inscripciones)->whereIn('estatus', Inscripcion::ACTIVOS);
+
+        return [
+            'tipo' => 'instructor',
+            'titulo' => 'Mi dashboard',
+            'subtitulo' => $usuario->instructor->departamento?->nombre,
+            'totalGrupos' => (clone $grupos)->count(),
+            'totalAlumnos' => (clone $activas)->distinct()->count('id_alumno'),
+            'totalInscripcionesActivas' => (clone $activas)->count(),
+            'aprobados' => (clone $inscripciones)->where('estatus', 'aprobado')->count(),
+            'reprobados' => (clone $inscripciones)->where('estatus', 'reprobado')->count(),
+            'misGrupos' => (clone $grupos)
+                ->with(['actividad', 'semestre', 'horarios.dia'])
+                ->orderByDesc('id_grupo')
                 ->get(),
         ];
     }

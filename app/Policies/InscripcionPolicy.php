@@ -44,6 +44,14 @@ class InscripcionPolicy
     }
 
     /**
+     * Horario de la inscripción (HU-26): solo el propio alumno, cualquier estado.
+     */
+    public function horario(User $auth, Inscripcion $inscripcion): bool
+    {
+        return $auth->can('inscripciones.ver') && $this->esPropia($auth, $inscripcion);
+    }
+
+    /**
      * Consulta de la calificación (Sprint 5, HU-20): instructor del grupo, coordinador del
      * departamento o administrador. El alumno la ve en su propio historial.
      */
