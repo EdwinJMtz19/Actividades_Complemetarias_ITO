@@ -7,6 +7,35 @@ Tipos: `sprint` · `cambio` · `fix` · `infra` · `documentación`.
 
 ---
 
+## 2026-11-25 · sprint
+
+**Resumen:** Sprint 8 (cierre del proyecto): se implementó HU-07 / RF-04 «Actualizar mi perfil» con su cambio de contraseña, se corrigieron los defectos de la revisión final y se eliminó el código temporal. Defectos corregidos: enlace del dashboard del instructor a inscripciones (403), precedencia `OR` al elegir instructor al editar un grupo, política de grupos que no validaba `actividad.disponible`, roles huérfanos al borrar usuarios, cupo máximo por debajo de los inscritos y `QueryException` enmascarada como «inscripción activa». Se eliminó la ruta `/test-email`, el seeder temporal de alumnos, la vista `welcome` y textos obsoletos. También quedó cerrada HU-26: el horario se descarga desde cualquier inscripción del historial.
+
+**Cambios:**
+
+| Archivo | Qué cambió |
+|---|---|
+| `app/Http/Controllers/PerfilController.php` | Nuevo: `edit`, `update` y `updatePassword` para el perfil del propio usuario. |
+| `app/Http/Requests/ActualizarPerfilRequest.php`, `ActualizarContrasenaRequest.php` | Validación de datos personales (correo único) y del cambio de contraseña (`current_password` + fortaleza). |
+| `routes/web.php` | Rutas `GET/PUT perfil` y `PUT perfil/contrasena`; se eliminó la ruta temporal `/test-email` y sus imports. |
+| `resources/views/perfil/edit.blade.php` | Formularios de datos personales y de cambio de contraseña, con datos de perfil en solo lectura. |
+| `resources/views/components/layouts/app.blade.php`, `resources/views/panel.blade.php` | Enlace «Mi perfil» en la navegación y en el panel; se quitó el texto obsoleto de «siguientes sprints». |
+| `app/Http/Controllers/GrupoController.php` | Se agrupó el `OR` del selector de instructores para no ofrecer inactivos al editar. |
+| `app/Policies/GrupoPolicy.php` | `view` exige que la actividad esté `disponible` para el alumno. |
+| `app/Http/Controllers/UsuarioController.php` | `destroy` limpia las asignaciones de rol (`syncRoles([])`) antes de borrar. |
+| `app/Http/Requests/GuardarGrupoRequest.php` | Rechaza `cupo_maximo` menor que `cupo_ocupado`. |
+| `app/Http/Controllers/InscripcionController.php` | Solo traduce la violación de unicidad (SQLSTATE `23000`) a «inscripción activa». |
+| `database/seeders/InsertAlumnosProgramacionCompetitivaSeeder.php`, `resources/views/welcome.blade.php` | Eliminados por ser código temporal/muerto. |
+| `resources/views/semestres/show.blade.php` | Se quitó el comentario y texto de «pendiente sprints 3 a 5». |
+| `tests/Feature/PerfilTest.php` | Nuevo: 9 pruebas del perfil y del cambio de contraseña. |
+| `tests/Feature/DashboardDepartamentoTest.php`, `GruposCrudTest.php`, `VisibilidadAlumnoTest.php`, `UsuariosCrudTest.php` | Pruebas de cada corrección (5 en total). |
+| `docs/sprints/sprint-08-pruebas-y-cierre.md` | Documento nuevo del sprint de cierre. |
+| `docs/README.md`, `docs/contexto.md`, `docs/requisitos.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/convenciones.md`, `.github/workflows/ci.yml`, `CHANGELOG.md` y conteos de pruebas | Estado del Sprint 8, RF-04 cumplido y conteo 309 → 325. |
+
+**Verificación:** `php artisan test` → **325 pruebas, 1325 aserciones, en verde**; `vendor\bin\pint --test` sin observaciones.
+
+---
+
 ## 2026-11-19 · documentación
 
 **Resumen:** se redactó el capítulo IV, secciones 4.9 a 4.12, para documentar los sprints 4 a 7 en el formato del documento académico. Incluye Sprint Backlog, historias de usuario, tarjetas CRC, interfaces con marcadores de captura y pruebas básicas P-40 a P-85. Se dejó una nota de alcance sobre HU-24 (cierre real en el Sprint 7) y sobre HU-07 (sin implementación en el repositorio). Las horas y los responsables quedaron como propuesta por confirmar.

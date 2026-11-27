@@ -233,8 +233,14 @@ class InscripcionController extends Controller
                     'estatus' => 'inscrito',
                 ]);
             });
-        } catch (QueryException) {
-            return back()->with('error', 'No se pudo completar la inscripción: ya tienes una inscripción activa.');
+        } catch (QueryException $e) {
+            // Solo la violación del índice único de inscripción activa (SQLSTATE 23000) se
+            // traduce a un aviso; cualquier otro fallo de base de datos se propaga.
+            if ((string) $e->getCode() === '23000') {
+                return back()->with('error', 'No se pudo completar la inscripción: ya tienes una inscripción activa.');
+            }
+
+            throw $e;
         }
 
         if ($inscripcion === null) {

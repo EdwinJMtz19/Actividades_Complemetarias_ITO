@@ -30,6 +30,7 @@ Cada persona entra con un **rol** y opera solo lo que le corresponde:
 | 5 | Calificaciones y créditos | **Entregado** (HU-20 y HU-21) |
 | 6 | Dashboards por rol y reportes administrativos | **Entregado** (HU-22 y HU-23) |
 | 7 | Generación de documentos (CSV y PDF) | **Entregado** (HU-24 a HU-27) |
+| 8 | Pruebas, corrección de defectos y cierre del proyecto | **Entregado** (HU-07 y limpieza final) |
 
 ## 3. Modelo de datos
 
@@ -269,6 +270,13 @@ ajustó a mano. **Cada sprint nuevo agrega aquí sus permisos.**
   el grupo ya tenía un horario que no cae en bloques exactos, la rejilla lo ajusta a los bloques que
   cubre y lo avisa antes de guardar. El servidor sigue aceptando cualquier intervalo válido: la
   rejilla es la interfaz, no una regla de negocio nueva.
+- **Perfil propio (Sprint 8, HU-07 / RF-04):** `PerfilController` permite a cualquier cuenta activa
+  editar sus datos de contacto (nombre, apellidos, correo y teléfono) y su contraseña desde
+  `/perfil`, sin depender del departamento (los alumnos no tienen uno). No recibe el id de otra
+  cuenta, así que solo se edita a sí misma. El correo se valida único y el cambio de contraseña
+  exige la actual (`current_password`) y una nueva confirmada con la misma fortaleza del alta. El
+  rol y los datos de perfil (carrera, número de control, departamento, especialidad) no se editan
+  aquí: los administra el personal del ITO y solo se muestran en modo lectura. No agrega permisos.
 - **Una sola fuente para los conflictos (Sprint 3):** `app/Services/ServicioConflictos.php` concentra
   las cuatro reglas; lo llaman `GuardarGrupoRequest` al guardar y `HorarioController` para el aviso en
   vivo. El aviso es una ayuda visual: la garantía es la validación del servidor.

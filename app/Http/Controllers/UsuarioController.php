@@ -143,6 +143,8 @@ class UsuarioController extends Controller
                 $usuario->coordinacion()->delete();
                 $usuario->instructor()->delete();
                 $usuario->alumno()->delete();
+                // Spatie no borra en cascada las asignaciones de rol: se limpian a mano.
+                $usuario->syncRoles([]);
                 $usuario->delete();
             });
         } catch (QueryException) {

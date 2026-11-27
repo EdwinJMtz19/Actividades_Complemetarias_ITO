@@ -18,7 +18,7 @@
         <div class="rounded-lg border border-slate-200 bg-white p-5">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Alumnos inscritos</p>
             <p class="mt-2 text-3xl font-semibold">{{ $dashboard['totalAlumnos'] }}</p>
-            <a href="{{ route('inscripciones.index') }}" class="mt-2 inline-block text-xs font-medium text-blue-700 hover:underline">Consultar</a>
+            <a href="{{ route('grupos.index') }}" class="mt-2 inline-block text-xs font-medium text-blue-700 hover:underline">Consultar</a>
         </div>
         <div class="rounded-lg border border-slate-200 bg-white p-5">
             <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Inscripciones activas</p>

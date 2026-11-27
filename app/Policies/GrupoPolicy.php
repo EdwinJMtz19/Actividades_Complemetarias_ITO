@@ -62,6 +62,7 @@ class GrupoPolicy
         $carrera = $auth->alumno?->id_carrera;
 
         return $carrera !== null
+            && $grupo->actividad->disponible
             && $grupo->actividad->carreras->contains('id_carrera', $carrera);
     }
 }

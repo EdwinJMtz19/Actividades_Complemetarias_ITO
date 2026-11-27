@@ -257,7 +257,9 @@ class GrupoController extends Controller
         $instructores = Instructor::query()
             ->with(['usuario', 'departamento'])
             ->when(! $usuario->esAdministrador(), fn ($q) => $q->where('id_departamento', $usuario->ambitoDepartamento()))
-            ->whereHas('usuario', fn ($q) => $q->where('activo', true)->orWhere('id', $grupo?->id_instructor))
+            ->whereHas('usuario', fn ($q) => $q->where(fn ($sub) => $sub
+                ->where('activo', true)
+                ->orWhere('id', $grupo?->id_instructor)))
             ->get()
             ->sortBy(fn ($i) => $i->usuario->nombre_completo);
 

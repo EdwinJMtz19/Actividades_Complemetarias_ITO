@@ -6,10 +6,28 @@ interno). Formato basado en [Keep a Changelog](https://keepachangelog.com/es/).
 
 Las versiones corresponden a los sprints entregados; la fecha es la fecha de entrega.
 
-## [No publicado]
+## [1.0.0] - 2026-11-25
 
 ### Agregado
+- **Perfil del propio usuario:** cualquier usuario puede actualizar sus datos de contacto (nombre, apellidos, correo y teléfono) y cambiar su contraseña desde la nueva pantalla "Mi perfil".
+- **Enlace al perfil:** acceso directo desde el nombre del usuario en la navegación y desde el panel de control.
 
+### Corregido
+- **Acceso del instructor:** se eliminó el enlace que producía un error 403 en la tarjeta de alumnos del dashboard.
+- **Selector de instructores:** se corrigió la lógica de búsqueda al editar grupos para que solo aparezcan instructores activos.
+- **Seguridad en grupos:** la política de visualización ahora verifica que la actividad esté marcada como disponible para los alumnos.
+- **Integridad de datos:** eliminación automática de asignaciones de rol al borrar un usuario para evitar registros huérfanos.
+- **Validación de cupo:** se impide bajar el cupo máximo por debajo del número de alumnos ya inscritos en un grupo.
+- **Manejo de errores:** los avisos de "inscripción activa" ahora solo se muestran ante conflictos reales de unicidad en la base de datos.
+- **Horarios del historial:** el botón de descarga de horario ahora está disponible para todas las inscripciones pasadas del alumno.
+
+### Eliminado
+- **Código de depuración:** se quitó la ruta temporal `/test-email` y el seeder de prueba de alumnos.
+- **Vistas obsoletas:** se eliminó la vista de bienvenida inicial y textos de "pendiente" en semestres y panel.
+
+## [0.7.0] - 2026-11-17
+
+### Agregado
 - **Exportación de alumnos en CSV:** el instructor descarga la lista de alumnos de sus grupos desde
   el detalle del grupo, con número de control, nombre, correo, carrera, estatus, calificación,
   observaciones y fecha de inscripción. El archivo es compatible con Excel y neutraliza fórmulas.
