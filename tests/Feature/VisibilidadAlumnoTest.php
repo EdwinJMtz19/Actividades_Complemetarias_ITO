@@ -60,6 +60,13 @@ it('no deja al alumno ver el detalle de un grupo de otra carrera', function () {
     $this->actingAs($this->alumno)->get('/grupos/'.$grupo->id_grupo)->assertForbidden();
 });
 
+it('no deja al alumno ver el detalle de un grupo de una actividad no disponible', function () {
+    $actividad = Escenarios::actividad(['nombre' => 'Danza', 'disponible' => false]);
+    $grupo = Escenarios::grupo(['id_actividad' => $actividad->id_actividad]);
+
+    $this->actingAs($this->alumno)->get('/grupos/'.$grupo->id_grupo)->assertForbidden();
+});
+
 it('muestra al alumno el catálogo de inscripción con los grupos de su carrera', function () {
     $actividad = Escenarios::actividad(['nombre' => 'Ajedrez']);
     Escenarios::grupo(['id_actividad' => $actividad->id_actividad, 'grupo' => 'A']);

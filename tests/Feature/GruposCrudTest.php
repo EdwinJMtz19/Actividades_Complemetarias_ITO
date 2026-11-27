@@ -314,3 +314,36 @@ it('precarga la rejilla con los horarios del grupo al editar', function () {
         ->assertSee('data-horarios-iniciales', false)
         ->assertSee('"hora_inicio":"10:00"', false);
 });
+
+it('no permite bajar el cupo máximo por debajo de los alumnos inscritos', function () {
+    $grupo = Escenarios::grupo([
+        'id_actividad' => $this->actividad->id_actividad,
+        'id_ubicacion' => $this->ubicacion->id_ubicacion,
+    ], [[1, '10:00', '12:00']]);
+    $grupo->increment('cupo_ocupado', 8);
+
+    $this->actingAs($this->admin)->put("/grupos/{$grupo->id_grupo}", datosDeGrupo(
+        $this->actividad->id_actividad,
+        $this->ubicacion->id_ubicacion,
+        null,
+        ['grupo' => 'A', 'cupo_minimo' => 1, 'cupo_maximo' => 5],
+    ))->assertSessionHasErrors('cupo_maximo');
+
+    expect($grupo->fresh()->cupo_maximo)->toBe(20);
+});
+
+it('no ofrece instructores inactivos al editar un grupo', function () {
+    $activo = Escenarios::usuario('instructor', $this->sistemas, ['nombre' => 'Activo']);
+    Escenarios::usuario('instructor', $this->sistemas, ['nombre' => 'Inactivo', 'activo' => false]);
+
+    $grupo = Escenarios::grupo([
+        'id_actividad' => $this->actividad->id_actividad,
+        'id_ubicacion' => $this->ubicacion->id_ubicacion,
+        'id_instructor' => $activo->id,
+    ], [[1, '10:00', '12:00']]);
+
+    $this->actingAs($this->admin)->get("/grupos/{$grupo->id_grupo}/edit")
+        ->assertOk()
+        ->assertSee('Activo')
+        ->assertDontSee('Inactivo');
+});

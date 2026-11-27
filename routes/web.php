@@ -10,14 +10,12 @@ use App\Http\Controllers\GrupoController;
 use App\Http\Controllers\HorarioController;
 use App\Http\Controllers\InscripcionController;
 use App\Http\Controllers\PanelController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RolController;
 use App\Http\Controllers\SemestreController;
 use App\Http\Controllers\UbicacionController;
 use App\Http\Controllers\UsuarioController;
-use App\Mail\InscripcionConfirmada;
-use App\Models\Inscripcion;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -35,6 +33,12 @@ Route::middleware('guest')->group(function () {
 Route::middleware(['auth', 'usuario.activo'])->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
     Route::get('panel', PanelController::class)->name('panel');
+
+    // Sprint 8 · perfil del propio usuario (HU-07). Disponible para todos los roles; no
+    // depende del departamento porque los alumnos no tienen uno asignado.
+    Route::get('perfil', [PerfilController::class, 'edit'])->name('perfil.edit');
+    Route::put('perfil', [PerfilController::class, 'update'])->name('perfil.update');
+    Route::put('perfil/contrasena', [PerfilController::class, 'updatePassword'])->name('perfil.contrasena');
 
     // Sprint 4 · Inscripción de alumnos. Los alumnos no tienen departamento, por eso va
     // fuera del grupo `departamento.asignado`.
@@ -59,20 +63,6 @@ Route::middleware(['auth', 'usuario.activo'])->group(function () {
     Route::get('inscripciones/{inscripcion}/horario.pdf', [InscripcionController::class, 'descargarHorarioInscripcion'])
         ->middleware('permission:inscripciones.ver')->name('inscripciones.horario-inscripcion.pdf');
 
-    // Test temporal de correo real (requiere .env con SMTP y auth)
-    Route::get('test-email', function () {
-        $inscripcion = Inscripcion::with([
-            'alumno.usuario', 'grupo.actividad', 'grupo.instructor.usuario',
-            'grupo.ubicacion', 'grupo.horarios.dia',
-        ])->first();
-        if (! $inscripcion) {
-            return 'No hay inscripciones para probar';
-        }
-        Mail::to('em556494@gmail.com')
-            ->send(new InscripcionConfirmada($inscripcion));
-
-        return 'Correo de prueba enviado (revisa spam)';
-    })->middleware('auth');
     Route::middleware('departamento.asignado')->group(function () {
         Route::patch('usuarios/{usuario}/estado', [UsuarioController::class, 'toggle'])->name('usuarios.toggle');
         Route::resource('usuarios', UsuarioController::class)->parameters(['usuarios' => 'usuario']);

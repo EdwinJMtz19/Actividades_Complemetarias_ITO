@@ -21,9 +21,4 @@
             <div><dt class="font-semibold">Fin inscripciones:</dt><dd><x-fecha-hora :fecha="$semestre->fecha_fin_inscripciones" :hora="$semestre->hora_fin_corta" /></dd></div>
         </dl>
     </section>
-
-    {{-- Pendiente (Sprints 3 a 5): aquí van las actividades, los grupos, los alumnos inscritos y sus calificaciones. --}}
-    <p class="mt-4 text-sm text-slate-500">
-        Los grupos, alumnos inscritos y calificaciones de este periodo se mostrarán aquí cuando se habiliten los módulos de actividades e inscripciones.
-    </p>
 </x-layouts.app>

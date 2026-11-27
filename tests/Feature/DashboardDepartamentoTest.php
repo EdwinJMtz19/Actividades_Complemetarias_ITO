@@ -170,3 +170,11 @@ it('asigna el permiso de dashboard al administrador, coordinador e instructor', 
         ->and(Role::findByName('instructor')->hasPermissionTo('dashboard.ver'))->toBeTrue()
         ->and(Role::findByName('alumno')->hasPermissionTo('dashboard.ver'))->toBeFalse();
 });
+
+it('no enlaza al instructor a la pantalla de inscripciones desde su dashboard', function () {
+    // El instructor no tiene inscripciones.ver: el enlace llevaría a un 403.
+    $this->actingAs($this->instructor)
+        ->get('/panel')
+        ->assertOk()
+        ->assertDontSee(route('inscripciones.index'), false);
+});

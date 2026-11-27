@@ -47,7 +47,7 @@
                 </nav>
             </div>
             <div class="flex items-center gap-3 text-sm">
-                <span class="hidden text-slate-600 sm:inline">{{ auth()->user()->nombre_completo }}</span>
+                <a href="{{ route('perfil.edit') }}" class="hidden text-slate-600 hover:text-blue-700 sm:inline">{{ auth()->user()->nombre_completo }}</a>
                 <span class="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold capitalize text-blue-800">{{ auth()->user()->getRoleNames()->first() }}</span>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

@@ -5,6 +5,7 @@ use App\Models\CoordinadorDepartamento;
 use App\Models\Instructor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Escenarios;
 
 uses(RefreshDatabase::class);
@@ -189,4 +190,13 @@ it('muestra el detalle y los formularios', function () {
     $this->actingAs($this->admin)->get("/usuarios/{$alumno->id}")->assertOk()->assertSee($alumno->email);
     $this->get("/usuarios/{$alumno->id}/edit")->assertOk();
     $this->get('/usuarios/create')->assertOk();
+});
+
+it('limpia las asignaciones de rol al eliminar un usuario', function () {
+    $alumno = Escenarios::usuario('alumno');
+
+    $this->actingAs($this->admin)->delete("/usuarios/{$alumno->id}")->assertRedirect(route('usuarios.index'));
+
+    expect(User::find($alumno->id))->toBeNull()
+        ->and(DB::table('model_has_roles')->where('model_id', $alumno->id)->exists())->toBeFalse();
 });

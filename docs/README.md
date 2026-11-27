@@ -30,9 +30,18 @@ En la raíz del repositorio: [`README.md`](../README.md) (entrada pública),
 | 5 · Calificaciones y créditos | [Técnico](sprints/sprint-05-calificaciones.md) |
 | 6 · Dashboards por rol y reportes | [Técnico](sprints/sprint-06-dashboards.md) |
 | 7 · Generación de documentos | [Técnico](sprints/sprint-07-documentos.md) |
+| 8 · Pruebas y cierre del proyecto | [Técnico](sprints/sprint-08-pruebas-y-cierre.md) |
 | 4 a 7 · Capítulo IV (documento académico) | [Sprints 4–7](sprints/capitulo-4-sprints.md) |
 
 ## Estado actual
+
+**Sprint 8 · Pruebas y cierre del proyecto — ENTREGADO (2026-11-25)**
+Se implementó el único requisito que faltaba (RF-04 / HU-07: actualizar el perfil propio con
+cambio de contraseña), se corrigieron los defectos de la revisión final (dashboard del instructor,
+selector de instructores al editar grupos, visibilidad de grupos no disponibles, roles huérfanos,
+cupo máximo y manejo de errores de base de datos) y se eliminó el código temporal (`/test-email`,
+seeder de prueba y vista `welcome`). Detalle en
+[`sprints/sprint-08-pruebas-y-cierre.md`](sprints/sprint-08-pruebas-y-cierre.md).
 
 **Sprint 7 · Generación de documentos — ENTREGADO (2026-11-17)**
 El instructor descarga en CSV la lista de alumnos de sus grupos y en PDF la lista de asistencia desde
@@ -93,7 +102,7 @@ php artisan migrate:fresh --seed
 # Servidor local -> http://localhost:8000
 php artisan serve
 
-# Pruebas (deben pasar 309)
+# Pruebas (deben pasar 325)
 php artisan test
 
 # Cierre automático de semestres vencidos (manual) y programador en local
@@ -128,7 +137,7 @@ Solo fuera de producción. Contraseña para las cuatro: `Actividades2026`
 ```
 app/
   Console/Commands/     CerrarSemestresVencidos
-  Http/Controllers/     Controladores (Auth\, Panel, Usuario, Rol, Departamento, Carrera, Ubicacion, Semestre, Actividad, Grupo, Horario, Inscripcion, Calificacion, Reporte)
+  Http/Controllers/     Controladores (Auth\, Panel, Perfil, Usuario, Rol, Departamento, Carrera, Ubicacion, Semestre, Actividad, Grupo, Horario, Inscripcion, Calificacion, Reporte)
   Http/Middleware/      usuario.activo, departamento.asignado
   Http/Requests/        Validación de formularios
   Mail/                 InscripcionConfirmada

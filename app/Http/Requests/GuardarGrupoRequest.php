@@ -93,6 +93,7 @@ class GuardarGrupoRequest extends FormRequest
             $semestre = $this->semestreDelGrupo();
 
             $this->validarActividad($validator, $actividad, $semestre);
+            $this->validarCupo($validator);
 
             if ($semestre === null) {
                 return;
@@ -186,6 +187,17 @@ class GuardarGrupoRequest extends FormRequest
         // Al crear, la actividad debe ser del semestre vigente (o no tener semestre todavía).
         if ($this->route('grupo') === null && $actividad->id_semestre !== null && (int) $actividad->id_semestre !== $semestre->id_semestre) {
             $validator->errors()->add('id_actividad', 'La actividad pertenece a otro periodo escolar. Asígnala al semestre vigente desde su edición.');
+        }
+    }
+
+    /** No se puede bajar el cupo máximo por debajo de los alumnos ya inscritos. */
+    private function validarCupo(Validator $validator): void
+    {
+        $grupo = $this->route('grupo');
+
+        if ($grupo !== null && (int) $this->input('cupo_maximo') < (int) $grupo->cupo_ocupado) {
+            $validator->errors()->add('cupo_maximo',
+                'El cupo máximo no puede ser menor que los '.$grupo->cupo_ocupado.' alumnos ya inscritos.');
         }
     }
 

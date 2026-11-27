@@ -71,9 +71,7 @@
                 @can('reportes.ver')
                     <li><a href="{{ route('reportes.index') }}" class="font-medium text-blue-700 hover:underline">Reportes administrativos</a></li>
                 @endcan
-                @cannot('viewAny', App\Models\User::class)
-                    <li class="text-slate-500">Los demás módulos se habilitan en los siguientes sprints.</li>
-                @endcannot
+                <li><a href="{{ route('perfil.edit') }}" class="font-medium text-blue-700 hover:underline">Mi perfil</a></li>
             </ul>
         </div>
     </section>
