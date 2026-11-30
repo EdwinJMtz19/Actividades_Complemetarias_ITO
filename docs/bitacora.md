@@ -7,6 +7,56 @@ Tipos: `sprint` · `cambio` · `fix` · `infra` · `documentación`.
 
 ---
 
+## 2026-11-29 · fix
+
+**Resumen:** Se corrigió el estado seleccionado de la rejilla semanal de grupos. Las reglas de `aria-pressed` estaban dentro de `@layer components`; Tailwind 4 emite `bg-white` y `text-transparent` en `@layer utilities`, que gana la cascada, así que el bloque seleccionado seguía blanco. Las reglas ahora viven fuera de la capa y la leyenda usa el mismo azul (`bg-blue-700`).
+
+**Cambios:**
+
+| Archivo | Qué cambió |
+|---|---|
+| `resources/css/app.css` | Las reglas `.mov-rejilla-slot` salieron de `@layer components`; ahora ganan a las utilidades. |
+| `resources/views/grupos/_rejilla.blade.php` | La leyenda «Seleccionado» usa `bg-blue-700`. |
+| `tests/Feature/RejillaHorariosTest.php` | Nuevo: 2 pruebas (cascada CSS y leyenda) con 5 aserciones. |
+| `AGENTS.md`, `CLAUDE.md`, `README.md`, `docs/README.md`, `docs/convenciones.md`, `.github/workflows/ci.yml`, `docs/documentacion-final-proyecto.md` | Conteo 327 → 329 pruebas y 1,717 → 1,722 aserciones. |
+
+**Verificación:** `php artisan test` → **329 pruebas, 1,722 aserciones, en verde**; `vendor\bin\pint --test` sin observaciones; `npm run build` compila y el CSS generado deja `.mov-rejilla-slot[aria-pressed=true]` después de `@layer utilities`.
+
+---
+
+## 2026-11-26 · cambio
+
+**Resumen:** Se agregó el seeder `DatosDemostracionSeeder` para poblar la base de Railway con datos de demostración: un coordinador por departamento (5), 12 instructores (uno por grupo), 12 grupos (2 por actividad, incluida la nueva actividad «Robótica» de Ingeniería Eléctrica y Electrónica), 240 alumnos (24 por carrera, 20 por grupo) e inscripciones. Todos los usuarios usan la contraseña `Actividades2026`. El seeder es idempotente, crea/actualiza el semestre vigente con una ventana de inscripción de 5 días alrededor de la fecha de ejecución y se ejecuta en el arranque del servicio `web` de Railway.
+
+**Cambios:**
+
+| Archivo | Qué cambió |
+|---|---|
+| `database/seeders/DatosDemostracionSeeder.php` | Nuevo: coordinadores, instructores, alumnos, grupos, horarios e inscripciones de demostración. |
+| `database/seeders/ActividadesBaseSeeder.php` | Se agregó la actividad «Robótica» (Ingeniería Eléctrica y Electrónica). |
+| `tests/Feature/SeederDemostracionTest.php` | Nuevo: 2 pruebas (datos completos e idempotencia) con 392 aserciones. |
+| `docs/contexto.md`, `docs/README.md`, `README.md` | Cuentas y datos de demostración; conteo de pruebas 325 → 327. |
+| `AGENTS.md`, `CLAUDE.md`, `docs/convenciones.md`, `.github/workflows/ci.yml`, `docs/documentacion-final-proyecto.md` | Conteo de pruebas y aserciones actualizado. |
+
+**Verificación:** `php artisan test` → **327 pruebas, 1717 aserciones, en verde**; `vendor\bin\pint --test` sin observaciones. En Railway, los logs del arranque muestran los seeders y la app responde con los grupos y alumnos sembrados.
+
+---
+
+## 2026-11-26 · infra
+
+**Resumen:** Se desplegó el proyecto en una **cuenta nueva de Railway** (cuenta `lzentel`) para la demostración: proyecto `actividades-ito`, servicio `web` (Railpack, FrankenPHP con PHP 8.4) y servicio `MySQL` 8. La base se creó vacía y se sembró con roles, catálogos, actividades y cuentas de prueba. Queda disponible en <https://web-production-91b7049c.up.railway.app>. La cuenta anterior (`victorious-harmony`) sigue existiendo, pero con sus servicios caídos. El `composer.json` se ajustó de `>=8.4.1` a `^8.4` porque Railpack elegía PHP 8.6, incompatible con `nette/*` del `composer.lock`. El arranque del servicio `web` se fijó por la API GraphQL (`serviceInstanceUpdate`) para ejecutar migraciones y seeders; `railway environment edit --service-config` no aplicaba `deploy.startCommand` (respondía «No changes to apply»).
+
+**Cambios:**
+
+| Archivo | Qué cambió |
+|---|---|
+| `composer.json` | Restricción de PHP `>=8.4.1` → `^8.4` para fijar la versión que usa Railpack. |
+| `composer.lock` | `content-hash` regenerado con `composer update --lock --no-install`. |
+
+**Verificación:** `GET /up` 200; `GET /login` 200 con CSS/JS 200; login `admin@gmail.com` / `Actividades2026` → 302 a `/panel`; `/panel`, `/actividades` y `/usuarios` 200 con datos sembrados. Logs de arranque: migraciones sin pendientes y seeders `RolesYPermisosSeeder`, `CatalogosBaseSeeder`, `DiasSemanaSeeder`, `ActividadesBaseSeeder` y `UsuariosPruebaSeeder` en `DONE`.
+
+---
+
 ## 2026-11-25 · sprint
 
 **Resumen:** Sprint 8 (cierre del proyecto): se implementó HU-07 / RF-04 «Actualizar mi perfil» con su cambio de contraseña, se corrigieron los defectos de la revisión final y se eliminó el código temporal. Defectos corregidos: enlace del dashboard del instructor a inscripciones (403), precedencia `OR` al elegir instructor al editar un grupo, política de grupos que no validaba `actividad.disponible`, roles huérfanos al borrar usuarios, cupo máximo por debajo de los inscritos y `QueryException` enmascarada como «inscripción activa». Se eliminó la ruta `/test-email`, el seeder temporal de alumnos, la vista `welcome` y textos obsoletos. También quedó cerrada HU-26: el horario se descarga desde cualquier inscripción del historial.

@@ -20,7 +20,7 @@
 | 6 | Dashboards por rol (coordinador, admin, instructor) y reportes administrativos | HU-22, HU-23 | ✅ Entregado | 15 |
 | 7 | Generación de documentos: CSV de alumnos, PDF de asistencia, horario y constancia | HU-24 a HU-27 | ✅ Entregado | 29 |
 | 8 | **Pruebas, corrección de defectos, limpieza y perfil propio (RF-04/HU-07)** | HU-07 | ✅ Entregado | **14** |
-| **Total** | **Sistema completo** | **27 HU (26 implementadas)** | | **325 pruebas** |
+| **Total** | **Sistema completo** | **27 HU (26 implementadas)** | | **329 pruebas** |
 
 > **Nota:** HU-24 se documenta en el Sprint 7 (cierre real) aunque el backlog original la ubicaba en el Sprint 6. HU-07 (RF-04) fue el único requisito funcional pendiente y se cerró en el Sprint 8.
 
@@ -28,8 +28,8 @@
 
 | Métrica | Valor |
 |---|---|
-| **Pruebas totales (Pest + PHPUnit)** | **325** |
-| **Aserciones** | **1,325** |
+| **Pruebas totales (Pest + PHPUnit)** | **329** |
+| **Aserciones** | **1,722** |
 | **Cobertura funcional (RF)** | 15/15 **Cumplidos** |
 | **Cobertura no funcional (RNF)** | 6/6 **Cumplidos** |
 | **Estilo de código (Laravel Pint)** | ✅ Sin observaciones |
@@ -77,7 +77,7 @@
 2. **Arquitectura mantenible:** Separación estricta de responsabilidades (Controladores → Form Requests → Policies → Servicios), sin lógica en vistas, migraciones versionadas e idempotentes.
 3. **Seguridad por diseño:** Autorización centralizada en Spatie + Policies + Middleware; validación en servidor; contraseñas Bcrypt (`hashed` cast); CSRF en todos los formularios; neutralización de fórmulas en CSV.
 4. **Integridad transaccional:** 11 transacciones atómicas cubren alta/edición/baja de usuarios, grupos (con horarios), inscripciones (cupo), calificaciones (estatus + créditos).
-5. **Suite de pruebas robusta:** 325 pruebas Pest (Feature) con `RefreshDatabase`, datos de apoyo en `Escenarios`, `withoutVite()`, `travelTo()` para semestres; CI en GitHub Actions.
+5. **Suite de pruebas robusta:** 329 pruebas Pest (Feature) con `RefreshDatabase`, datos de apoyo en `Escenarios`, `withoutVite()`, `travelTo()` para semestres; CI en GitHub Actions.
 6. **Documentación viva:** `docs/` con contexto, convenciones, bitácora, requisitos trazados a HU/RF, un documento técnico por sprint y capítulo académico (Cap. IV).
 
 ### 2.2 Decisiones técnicas clave y su impacto
@@ -105,7 +105,7 @@
 
 ### 2.4 Lecciones aprendidas
 
-1. **Pruebas primero** (`Nada sin pruebas`) evitó regresiones en cada sprint; la suite creció de 22 a 325 sin *flakiness*.
+1. **Pruebas primero** (`Nada sin pruebas`) evitó regresiones en cada sprint; la suite creció de 22 a 329 sin *flakiness*.
 2. **Convenciones escritas** (`docs/convenciones.md`) alinearon a todo el equipo (humano + IA) en estilo, arquitectura y flujo Git.
 3. **Bitácora inmutable** (`docs/bitacora.md`) sirvió como *changelog* técnico y evidencia para el asesor.
 4. **Revisión final (Sprint 8)** detectó 6 defectos reales y código muerto que habrían llegado a producción.
@@ -171,7 +171,7 @@
 |---|---|
 | Rama de cierre | `Sprint-8-PruebasyArreglosfinales` (lista para merge) |
 | Último commit | `c28db0b` + commits del Sprint 8 (documentación + RF-04 + fixes) |
-| Pruebas CI | GitHub Actions (`.github/workflows/ci.yml`) — 325 tests + Pint |
+| Pruebas CI | GitHub Actions (`.github/workflows/ci.yml`) — 329 tests + Pint |
 | Despliegue local | `php artisan migrate:fresh --seed` → `php artisan serve` (Herd Lite) |
 | Despliegue Docker | `docker compose up -d --build` → http://localhost:8080 |
 

@@ -59,7 +59,7 @@
 
     <div class="flex flex-wrap items-center gap-4 text-xs text-slate-500">
         <span class="flex items-center gap-1.5">
-            <span class="inline-block h-4 w-4 rounded border border-blue-700 bg-blue-600"></span> Seleccionado
+            <span class="inline-block h-4 w-4 rounded border border-blue-700 bg-blue-700"></span> Seleccionado
         </span>
         <span class="flex items-center gap-1.5">
             <span class="inline-block h-4 w-4 rounded border border-slate-300 bg-white"></span> Disponible

@@ -102,7 +102,7 @@ php artisan migrate:fresh --seed
 # Servidor local -> http://localhost:8000
 php artisan serve
 
-# Pruebas (deben pasar 325)
+# Pruebas (deben pasar 329)
 php artisan test
 
 # Cierre automático de semestres vencidos (manual) y programador en local
@@ -131,6 +131,9 @@ Solo fuera de producción. Contraseña para las cuatro: `Actividades2026`
 | coordinador@gmail.com | coordinador | Instructores, actividades, grupos, inscripciones y calificaciones de «Sistemas y Computación» |
 | instructor@gmail.com | instructor | Consulta sus grupos y califica a sus alumnos (Sprints 3 y 5) |
 | alumno@gmail.com | alumno | Actividades y grupos de su carrera (solo lectura), inscripciones (se inscribe y cancela la suya) y su calificación en el historial |
+
+> La demo de Railway usa además `DatosDemostracionSeeder`: un coordinador por departamento,
+> 12 instructores, 12 grupos y 240 alumnos, todos con la misma contraseña `Actividades2026`.
 
 ## Mapa de carpetas
 

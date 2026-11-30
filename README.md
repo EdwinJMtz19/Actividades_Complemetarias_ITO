@@ -73,10 +73,13 @@ Solo fuera de producción. Contraseña: `Actividades2026`
 | instructor@gmail.com | instructor | Consulta sus grupos y califica a sus alumnos |
 | alumno@gmail.com | alumno | Actividades y grupos de su carrera (solo lectura), inscripciones y su calificación en el historial |
 
+> La demo de Railway agrega más cuentas con `DatosDemostracionSeeder` (un coordinador por
+> departamento, 12 instructores y 240 alumnos). Todas usan `Actividades2026`.
+
 ## Pruebas
 
 ```sh
-php artisan test             # 325 pruebas
+php artisan test             # 329 pruebas
 vendor\bin\pint --test       # estilo de código
 ```
 

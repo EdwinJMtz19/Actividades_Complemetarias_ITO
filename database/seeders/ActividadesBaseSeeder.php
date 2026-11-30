@@ -26,6 +26,7 @@ class ActividadesBaseSeeder extends Seeder
             ['Ajedrez', 'Ciencias Básicas', 1, 'Aperturas, táctica y torneos internos.'],
             ['Programación competitiva', 'Sistemas y Computación', 1, 'Resolución de problemas algorítmicos en equipo.'],
             ['Emprendimiento', 'Ciencias Económico Administrativas', 1, 'De la idea al plan de negocio.'],
+            ['Robótica', 'Ingeniería Eléctrica y Electrónica', 2, 'Diseño y programación de prototipos robóticos.'],
         ];
 
         foreach ($actividades as [$nombre, $departamento, $creditos, $descripcion]) {

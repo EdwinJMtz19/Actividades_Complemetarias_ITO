@@ -293,6 +293,13 @@ Están en `database/seeders/UsuariosPruebaSeeder.php` y **solo se siembran fuera
 | instructor@gmail.com | instructor | Sistemas y Computación, especialidad Programación |
 | alumno@gmail.com | alumno | ISC, semestre 5, núm. de control 20230001 |
 
+Para la demostración en Railway, `DatosDemostracionSeeder` agrega un coordinador por cada uno de los
+cinco departamentos, 12 instructores (uno por grupo), 12 grupos (2 por actividad, incluida
+«Robótica» de Ingeniería Eléctrica y Electrónica) y 240 alumnos (24 por carrera, 20 por grupo).
+Todos esos usuarios también usan `Actividades2026`. El seeder es idempotente y se ejecuta en el
+arranque del servicio `web`; crea/actualiza el semestre vigente con una ventana de inscripción de
+5 días alrededor de la fecha de ejecución.
+
 ## 8. Entorno local
 
 - PHP 8.5.0 y Composer 2.8.12 vía **Herd Lite**, en `C:\Users\em556\.config\herd-lite\bin`
