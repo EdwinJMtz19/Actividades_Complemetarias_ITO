@@ -13,13 +13,15 @@ jobs:
     steps:
       - name: Descargar el código
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Preparar PHP 8.4
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           extensions: mbstring, dom, fileinfo, sqlite3, pdo_sqlite
-          coverage: none
+          coverage: pcov
 
       - name: Instalar dependencias
         run: composer install --prefer-dist --no-progress --no-interaction
@@ -30,7 +32,13 @@ jobs:
           php artisan key:generate
 
       - name: Pruebas (deben pasar 329)
-        run: php artisan test
+        run: php artisan test --coverage-clover build/logs/clover.xml
 
       - name: Estilo de código (Pint)
         run: vendor/bin/pint --test
+
+      - name: SonarCloud Scan
+        uses: SonarSource/sonarqube-scan-action@v5
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
