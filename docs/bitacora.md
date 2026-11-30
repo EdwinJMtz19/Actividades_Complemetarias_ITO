@@ -7,6 +7,24 @@ Tipos: `sprint` · `cambio` · `fix` · `infra` · `documentación`.
 
 ---
 
+## 2026-11-29 · infra
+
+**Resumen:** Se llevaron a `main` los archivos de contenedor (`Dockerfile`, `Caddyfile`, `.dockerignore`, `docker-compose.yml`) y se cambió el servicio `web` de Railway para construir con el `Dockerfile` de FrankenPHP, con healthcheck HTTP en `/up`. Las migraciones y los seeders se movieron al `preDeployCommand` porque el primer intento agotó la ventana de 5 minutos del healthcheck antes de que FrankenPHP escuchara. El despliegue `6c07fe40-3bec-4752-8665-28401dfe9c96` quedó en verde.
+
+**Cambios:**
+
+| Archivo | Qué cambió |
+|---|---|
+| `Dockerfile` | Se agregó `php artisan storage:link` al build; el CMD arranca FrankenPHP con `/etc/caddy/Caddyfile`. |
+| `docker-compose.yml` | Fija `DB_CONNECTION=mysql` para que el `.env` local con SQLite no rompa el contenedor. |
+| `.dockerignore`, `.gitignore` | Excluyen `/build` (cobertura y JUnit). |
+| `docs/contenedor.md` | El Dockerfile vive en `main`; el despliegue es el servicio `web` con `preDeployCommand` y healthcheck. |
+| `docs/contexto.md` | Decisión técnica del Dockerfile en `main` y el arranque en dos fases. |
+
+**Verificación:** `docker compose up -d --build` en verde; `/up` y `/login` responden 200 en `https://web-production-91b7049c.up.railway.app`; el coordinador inicia sesión y `/panel` responde 200; `/grupos/create` incluye la rejilla y la leyenda `bg-blue-700`; el CSS desplegado (`app-CCm9QHtF.css`) contiene `.mov-rejilla-slot[aria-pressed=true]`. `php artisan test` → 329 pruebas, 1,722 aserciones; `vendor\bin\pint --test` sin observaciones.
+
+---
+
 ## 2026-11-29 · fix
 
 **Resumen:** Se corrigió el estado seleccionado de la rejilla semanal de grupos. Las reglas de `aria-pressed` estaban dentro de `@layer components`; Tailwind 4 emite `bg-white` y `text-transparent` en `@layer utilities`, que gana la cascada, así que el bloque seleccionado seguía blanco. Las reglas ahora viven fuera de la capa y la leyenda usa el mismo azul (`bg-blue-700`).

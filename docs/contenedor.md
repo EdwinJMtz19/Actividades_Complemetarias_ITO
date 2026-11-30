@@ -3,9 +3,9 @@
 Guía para levantar **Actividades Complementarias ITO** completo (aplicación + base de datos) en
 Docker, sin instalar PHP, Composer ni MySQL en la máquina.
 
-Todo esto vive en la **rama `contenedor`**. La rama `Mejoras_UI` es la que Railway despliega, y no
-contiene ningún archivo de contenedor: así Railway nunca ve el `Dockerfile` y su despliegue actual
-no se altera.
+El `Dockerfile`, el `Caddyfile`, el `.dockerignore` y el `docker-compose.yml` viven en **`main`**.
+El servicio `web` de Railway construye con ese `Dockerfile`; el antiguo servicio
+`actividades-contenedor` quedó como referencia histórica y ya no es la vía de despliegue.
 
 ## Requisitos
 
@@ -56,8 +56,9 @@ La aplicación se conecta a la base por el nombre del servicio `db`. Dentro de l
 contenedores se ven por su nombre, así que `127.0.0.1` significaría el propio contenedor `app` y la
 conexión fallaría.
 
-El `docker-compose.yml` hereda el resto de variables de tu `.env` local y sobreescribe solo las que
-apuntan a la base de datos. Tu `.env` no se modifica y su contraseña **nunca entra en la imagen**.
+El `docker-compose.yml` hereda el resto de variables de tu `.env` local y sobreescribe las de la
+base: fija `DB_CONNECTION=mysql` (tu `.env` local puede usar SQLite) y apunta a `db`. Tu `.env` no
+se modifica y su contraseña **nunca entra en la imagen**.
 
 ## La imagen en tres etapas
 
@@ -94,14 +95,14 @@ sin dependencias de desarrollo:
 php artisan test
 ```
 
-## Publicar el contenedor en la nube
+## Desplegar en Railway
 
-Ya está publicado en Railway como el servicio **`actividades-contenedor`**:
+El servicio de producción es **`web`** y está disponible en:
 
-> https://actividades-contenedor-production.up.railway.app
+> https://web-production-91b7049c.up.railway.app
 
-Comparte la base de datos MySQL del servicio de producción, así que ve los mismos datos y las mismas
-cuentas de prueba.
+Construye con el `Dockerfile` de `main` (`dockerfilePath=Dockerfile`), expone HTTP en el puerto que
+inyecta Railway (`PORT`) y tiene un healthcheck HTTP en `/up` con una ventana de 300 s.
 
 **Variables que necesita** (las mismas que usa el servicio de producción, con `APP_DEBUG=false`):
 
@@ -113,22 +114,24 @@ DB_URL, DB_CONNECTION=mysql, CACHE_STORE, SESSION_DRIVER, QUEUE_CONNECTION, LOG_
 La base se conecta con **`DB_URL`**, que es lo que lee `config/database.php` en la línea 49. No con
 `DATABASE_URL`, que Laravel no mira.
 
-### Volver a publicarlo
+**Arranque en dos fases.** Las migraciones y los seeders (`DatosDemostracionSeeder` incluido) corren
+en el `preDeployCommand`, antes de que el contenedor empiece a servir. El `startCommand` solo
+ejecuta `frankenphp run --config /etc/caddy/Caddyfile --adapter caddyfile`; así el healthcheck no
+compite con los seeders. El primer intento falló justo por eso: los seeders estaban en el
+`startCommand` y la ventana de 5 minutos del healthcheck expiraba antes de que FrankenPHP escuchara.
 
-El servicio **no** está atado a la rama `contenedor`, así que un `push` no lo redespliega. Se
-republica desde la máquina:
+### Volver a desplegarlo
+
+El servicio **no** está atado a una rama de GitHub, así que un `push` no lo redespliega. Desde
+`main`, con el CLI apuntando a `web`:
 
 ```sh
-git checkout contenedor
-railway service actividades-contenedor    # apuntar el CLI al servicio del contenedor
-railway up --detach                        # sube el código local y compila la imagen
-railway service Actividades_Complemetarias_ITO   # volver al servicio de producción
+railway up --detach
 ```
 
-Un detalle importante: al crear el servicio, `railway add --branch contenedor` **no aplicó la rama**
-y Railway compiló desde `main`, donde el `composer.json` todavía pedía PHP 8.3, así que la
-compilación falló. La API GraphQL de Railway tampoco permite fijar la rama (`ServiceSource` solo
-tiene `image` y `repo`). Por eso el despliegue se hace subiendo el código local.
+Eso sube el código local y compila el `Dockerfile`. La configuración del servicio (healthcheck,
+`preDeployCommand`, `startCommand`) se fija por la API GraphQL con `serviceInstanceUpdate`;
+`railway environment edit --service-config` no aplicaba `deploy.startCommand`.
 
 **Nunca** hay que desplegar con `githubRepoDeploy` desde la API: no recibe `serviceId`, así que
 también reconstruiría el servicio de producción.

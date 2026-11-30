@@ -280,6 +280,11 @@ ajustó a mano. **Cada sprint nuevo agrega aquí sus permisos.**
 - **Una sola fuente para los conflictos (Sprint 3):** `app/Services/ServicioConflictos.php` concentra
   las cuatro reglas; lo llaman `GuardarGrupoRequest` al guardar y `HorarioController` para el aviso en
   vivo. El aviso es una ayuda visual: la garantía es la validación del servidor.
+- **Dockerfile en `main` y despliegue con Docker (Sprint 8):** el `Dockerfile`, el `Caddyfile`, el
+  `.dockerignore` y el `docker-compose.yml` viven en `main`. El servicio `web` de Railway construye
+  con el `Dockerfile` (FrankenPHP + Caddy), sirve en el puerto que inyecta `PORT`, tiene healthcheck
+  HTTP en `/up` y ejecuta migraciones/seeders en `preDeployCommand`; el `startCommand` solo arranca
+  `frankenphp run`. El antiguo servicio `actividades-contenedor` queda como referencia histórica.
 
 ## 7. Cuentas de prueba
 
