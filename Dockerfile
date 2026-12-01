@@ -45,18 +45,31 @@ RUN install-php-extensions pdo_mysql intl bcmath
 
 COPY --from=vendor /app/vendor ./vendor
 COPY --from=assets /app/public/build ./public/build
-COPY . .
+COPY app ./app
+COPY bootstrap ./bootstrap
+COPY config ./config
+COPY database ./database
+COPY lang ./lang
+COPY public ./public
+COPY resources ./resources
+COPY routes ./routes
+COPY storage ./storage
+COPY artisan composer.json composer.lock ./
 
 # La configuracion de Caddy que trae la imagen base redirige todo el trafico a
 # HTTPS, asi que se usa la del proyecto, que sirve HTTP en el puerto 80 y deja
 # public/ como unica carpeta expuesta.
 COPY Caddyfile /etc/caddy/Caddyfile
 
-# El servidor web corre como www-data, por eso storage y bootstrap/cache
-# deben quedar de su propiedad.
+# El servidor web corre como www-data, por eso storage, bootstrap/cache y los
+# directorios internos de Caddy deben quedar de su propiedad.
 RUN php artisan package:discover --ansi \
     && php artisan storage:link \
-    && chown -R www-data:www-data storage bootstrap/cache
+    && chown -R www-data:www-data storage bootstrap/cache /config /data
+
+# La imagen base aplica setcap cap_net_bind_service al binario de FrankenPHP,
+# asi que www-data puede enlazar el puerto 80 sin privilegios de root.
+USER www-data
 
 WORKDIR /app
 

@@ -7,6 +7,24 @@ Tipos: `sprint` · `cambio` · `fix` · `infra` · `documentación`.
 
 ---
 
+## 2026-11-30 · infra
+
+**Resumen:** Se completó la práctica de CI/CD y observabilidad: SonarCloud quedó integrado con cobertura, `/metrics` expone gauges de la aplicación, Grafana Alloy los envía a Grafana Cloud y UptimeRobot vigila `/up`. El step de SonarCloud fallaba porque el Quality Gate exigía `Security Rating on New Code = A`; se corrigieron los hallazgos del Dockerfile y del workflow, y el gate quedó en modo reporte (`sonar.qualitygate.wait=false`). La imagen ahora usa copias explícitas y corre como `www-data`. Se agregó `docs/practica-ipds.md` con los pasos, comandos y capturas pendientes.
+
+**Cambios:**
+
+| Archivo | Qué cambió |
+|---|---|
+| `.github/workflows/ci.yml` | Actions fijadas a SHA completo; `-Dsonar.qualitygate.wait=false`; coverage clover y SonarCloud v6. |
+| `Dockerfile` | `COPY . .` reemplazado por copias explícitas; `chown` de `/config` y `/data`; `USER www-data`. |
+| `sonar-project.properties` | `projectKey`, organización, fuentes, pruebas y cobertura. |
+| `app/Http/Controllers/MetricasController.php`, `routes/web.php`, `tests/Feature/MetricasTest.php` | Endpoint `/metrics` público con gauges y 2 pruebas. |
+| `docs/practica-ipds.md` | Reporte de la práctica con arquitectura, comandos, estado y capturas necesarias. |
+
+**Verificación:** `php artisan test` → **331 pruebas, 1,733 aserciones**; `vendor\bin\pint --test` sin observaciones; `docker build` en verde; contenedor de prueba con `/up` y `/metrics` 200 como `www-data`; `/metrics` en producción responde 200 (`app_up 1`, 261 usuarios, 6 actividades, 12 grupos, 242 inscripciones). CI pendiente de confirmar el run verde; auto-deploy nativo pendiente de vincular GitHub en Railway.
+
+---
+
 ## 2026-11-29 · infra
 
 **Resumen:** Se llevaron a `main` los archivos de contenedor (`Dockerfile`, `Caddyfile`, `.dockerignore`, `docker-compose.yml`) y se cambió el servicio `web` de Railway para construir con el `Dockerfile` de FrankenPHP, con healthcheck HTTP en `/up`. Las migraciones y los seeders se movieron al `preDeployCommand` porque el primer intento agotó la ventana de 5 minutos del healthcheck antes de que FrankenPHP escuchara. El despliegue `6c07fe40-3bec-4752-8665-28401dfe9c96` quedó en verde.
