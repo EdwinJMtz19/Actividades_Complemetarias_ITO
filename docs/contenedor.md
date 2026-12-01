@@ -124,8 +124,9 @@ compite con los seeders. El primer intento falló justo por eso: los seeders est
 
 ### Volver a desplegarlo
 
-El servicio **no** está atado a una rama de GitHub, así que un `push` no lo redespliega. Desde
-`main`, con el CLI apuntando a `web`:
+El servicio `web` está conectado al repositorio `EdwinJMtz19/Actividades_Complemetarias_ITO`
+(branch `main`), así que cada `push` a `main` compila el `Dockerfile` y despliega automáticamente.
+`railway up` sigue disponible como respaldo manual:
 
 ```sh
 railway up --detach

@@ -160,39 +160,35 @@ app_inscripciones_total 242
 
 ### 6.1 Estado
 
-Se intentó conectar el servicio `web` al repositorio con:
-
-```sh
-railway service source connect --repo EdwinJMtz19/Actividades_Complemetarias_ITO --branch main --service web
-```
-
-Railway respondió:
+El primer intento de conectar el servicio `web` al repositorio falló:
 
 ```text
 User does not have access to the repo
 ```
 
-La GitHub App de Railway está autorizada en el repositorio, pero la cuenta de Railway usada por el
-CLI (`lzentel`) no está vinculada a la cuenta de GitHub dueña del repositorio (`EdwinJMtz19`).
-Mientras se resuelve, el despliegue se hace subiendo el código local:
+La GitHub App de Railway estaba autorizada en el repositorio, pero la cuenta de Railway usada por el
+CLI (`lzentel`) no estaba vinculada a la cuenta de GitHub dueña (`EdwinJMtz19`). Se vinculó la cuenta
+desde **Railway → Account Settings → Integrations → GitHub** y se repitió la conexión:
 
 ```sh
-railway up --detach --service web --message "hardening Dockerfile"
+railway service source connect --repo EdwinJMtz19/Actividades_Complemetarias_ITO --branch main --service web
 ```
 
-El despliegue endurecido inicial fue `35adb858-78f4-4da9-8b5d-5876175050ed` (`SUCCESS`); tras el
-incidente controlado quedó `90b15478-75f0-4443-bb69-ad12784a0308`. El anterior a la práctica,
-`d6438c08-579d-4cd3-a15b-ecf8ba52b93e`, correspondía al despliegue de `/metrics`.
+La conexión quedó activa (`source.repo = EdwinJMtz19/Actividades_Complemetarias_ITO`) y el primer
+deploy automático se disparó solo:
 
-### 6.2 Opciones para cerrar el punto
+- Deployment: `1776fa5a-fa98-4787-a079-07ac3923640a`.
+- Commit: `9104a26` (`docs: registrar incidente controlado`), branch `main`.
+- Estado: `SUCCESS`.
+- El endurecido inicial fue `35adb858-...`; el de restauración del incidente, `90b15478-...`.
 
-1. **Recomendada:** en Railway → Account Settings → Integrations → GitHub, conectar la cuenta
-   `EdwinJMtz19` (o la que tenga acceso al repo) y volver a ejecutar el comando de conexión.
-2. **Alternativa:** agregar un job `deploy` en GitHub Actions que ejecute `railway up` después de
-   tests y SonarCloud, usando un `RAILWAY_TOKEN` guardado en GitHub Secrets.
+### 6.2 Estado final
 
-**Captura pendiente:** Railway → servicio `web` → Settings → Source (estado actual) y el deployment
-`90b15478-...` en `SUCCESS`.
+Cada push a `main` construye con el `Dockerfile` y despliega automáticamente; `railway up` queda como
+respaldo manual. No hace falta conectar nada más.
+
+**Captura pendiente:** Railway → servicio `web` → Settings → Source (repo conectado) y el deployment
+`1776fa5a-...` en `SUCCESS`.
 
 ---
 
@@ -237,9 +233,10 @@ prometheus.remote_write "grafana" {
   Railway apunta al puerto `8080` y el contenedor escucha ahí (`PORT=8080`).
 - Logs: `Alloy is running`, WAL de `prometheus.remote_write.grafana` iniciado contra
   `https://prometheus-prod-77-prod-us-east-6.grafana.net/api/prom/push`.
-- Verificación en Grafana Cloud: consultar `up{job="app"}` y `app_up` en **Explore → Prometheus**. El
-  token de remote write no tiene permiso de lectura, por eso la comprobación se hace desde la
-  interfaz.
+- Data source de Prometheus en Grafana Cloud configurado con un token de lectura (`metrics:read`)
+  generado en Prometheus → Details → Password → **Generate now**; es independiente del token de
+  escritura que usa Alloy.
+- Verificación en Grafana Cloud: consultar `up{job="app"}` y `app_up` en **Explore → Prometheus**.
 
 **Captura pendiente:** Grafana Cloud → Explore → `up{job="app"}` en `1` y `app_up` en `1`, más un
 dashboard con `app_users_total`, `app_actividades_total`, `app_grupos_total` y
@@ -300,7 +297,7 @@ Guardar en `docs/img/practica-ipds/` con estos nombres sugeridos:
 | `sonarcloud.png` | Proyecto en SonarCloud (Quality Gate OK y cobertura) |
 | `metrics.png` | Salida de `/metrics` en producción |
 | `railway-source.png` | Servicio `web` → Settings → Source |
-| `railway-deploy.png` | Deployment `90b15478-...` en `SUCCESS` |
+| `railway-deploy.png` | Deployment `1776fa5a-...` en `SUCCESS` |
 | `alloy-logs.png` | Logs de Alloy con `Alloy is running` y remote write |
 | `grafana-app-up.png` | Grafana Cloud Explore con `up{job="app"} = 1` y `app_up = 1` |
 | `grafana-dashboard.png` | Dashboard con las cinco métricas |
@@ -330,7 +327,7 @@ railway service status --service web --json
 railway service status --service alloy --json
 railway logs --service alloy --lines 100
 
-# Auto-deploy (cuando la cuenta tenga acceso al repo)
+# Auto-deploy (conectado y funcionando)
 railway service source connect --repo EdwinJMtz19/Actividades_Complemetarias_ITO --branch main --service web
 ```
 
@@ -344,14 +341,14 @@ railway service source connect --repo EdwinJMtz19/Actividades_Complemetarias_ITO
 - Endpoint `/metrics` público, probado y desplegado.
 - Imagen de producción endurecida: `COPY` explícito y ejecución como `www-data`.
 - Alloy enviando métricas a Grafana Cloud (target corregido a `:8080`).
+- Data source de Prometheus en Grafana Cloud configurado con token de lectura (`metrics:read`).
 - Monitor de disponibilidad en UptimeRobot.
 - Incidente controlado ejecutado: `web` caído del 19:33:34 al 19:46:02 (UTC-6), con restauración
   en `SUCCESS`.
+- Auto-deploy desde GitHub verificado: el push `9104a26` desplegó `1776fa5a-...` en `SUCCESS`.
 
 **Pendiente:**
 
-1. Conectar la cuenta de GitHub correcta a Railway (o implementar el deploy gateado con
-   `RAILWAY_TOKEN`) para cerrar el auto-deploy.
-2. Verificar `up{job="app"}` y `app_up` en Grafana Cloud y capturar el dashboard.
-3. Agregar las capturas a `docs/img/practica-ipds/`.
-4. Actualizar `CHANGELOG.md` si se publica una versión visible para el usuario.
+1. Verificar `up{job="app"}` y `app_up` en Grafana Cloud y capturar el dashboard.
+2. Agregar las capturas a `docs/img/practica-ipds/`.
+3. Actualizar `CHANGELOG.md` si se publica una versión visible para el usuario.

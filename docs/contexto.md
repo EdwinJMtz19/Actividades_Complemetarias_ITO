@@ -286,8 +286,10 @@ ajustó a mano. **Cada sprint nuevo agrega aquí sus permisos.**
   HTTP en `/up` y ejecuta migraciones/seeders en `preDeployCommand`; el `startCommand` solo arranca
   `frankenphp run`. La imagen corre como `www-data` (FrankenPHP conserva `cap_net_bind_service`),
   usa `COPY` explícito y Railway inyecta `PORT=8080`; el servicio `alloy` scrapea
-  `web.railway.internal:8080/metrics` y lo envía a Grafana Cloud. El antiguo servicio
-  `actividades-contenedor` queda como referencia histórica.
+  `web.railway.internal:8080/metrics` y lo envía a Grafana Cloud. El servicio `web` está conectado
+  al repo `EdwinJMtz19/Actividades_Complemetarias_ITO` (branch `main`) y despliega en cada `push`;
+  `railway up` queda como respaldo manual. El antiguo servicio `actividades-contenedor` queda como
+  referencia histórica.
 
 ## 7. Cuentas de prueba
 

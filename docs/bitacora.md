@@ -9,6 +9,21 @@ Tipos: `sprint` · `cambio` · `fix` · `infra` · `documentación`.
 
 ## 2026-11-30 · infra
 
+**Resumen:** Se cerró el auto-deploy de Railway. Tras vincular la cuenta de GitHub en Railway, `railway service source connect --repo EdwinJMtz19/Actividades_Complemetarias_ITO --branch main --service web` dejó el servicio `web` conectado al repositorio. El primer deploy automático (`1776fa5a-fa98-4787-a079-07ac3923640a`) desplegó el commit `9104a26` y quedó en `SUCCESS`; `/up`, `/metrics` y `/login` responden 200.
+
+**Cambios:**
+
+| Archivo | Qué cambió |
+|---|---|
+| `docs/practica-ipds.md` | Auto-deploy cerrado, deployment `1776fa5a` y data source de Prometheus con token de lectura. |
+| `docs/contenedor.md`, `docs/contexto.md` | Nota del repo conectado y despliegue automático en cada push. |
+
+**Verificación:** `source.repo = EdwinJMtz19/Actividades_Complemetarias_ITO`; deployment `1776fa5a` en `SUCCESS` con commit `9104a26`; `/up`, `/metrics` y `/login` en 200; `/metrics` mantiene `app_up 1` y los conteos.
+
+---
+
+## 2026-11-30 · infra
+
 **Resumen:** Se ejecutó el incidente controlado de la práctica IPDS: el servicio `web` se detuvo con `railway down --service web --yes` a las 19:33:34 (UTC-6) y permaneció caído hasta las 19:46:02; `/up` y `/metrics` respondieron 404 durante la ventana. Se restauró con `railway up --detach --service web`; el deployment `90b15478-75f0-4443-bb69-ad12784a0308` quedó en `SUCCESS` y la aplicación volvió a responder 200. UptimeRobot y Grafana deben registrar la caída (`up{job="app"} = 0`) y la recuperación; las capturas quedan pendientes.
 
 **Cambios:**
