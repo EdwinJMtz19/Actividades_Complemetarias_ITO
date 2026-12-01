@@ -111,7 +111,9 @@ sonar.exclusions=**/vendor/**,**/node_modules/**,**/storage/**,**/bootstrap/cach
   pipeline.
 - La imagen se validó localmente: `docker build` en verde y contenedor con `/up` y `/metrics`
   respondiendo 200 como `www-data`.
-- Pendiente: confirmar el run de CI en verde y revisar el nuevo análisis en SonarCloud.
+- Confirmado: el run de CI [`46552677330`](https://github.com/EdwinJMtz19/Actividades_Complemetarias_ITO/actions/runs/46552677330)
+  quedó en verde y el check `SonarCloud Code Analysis` en `success`. El step es no bloqueante
+  (`continue-on-error: true`) por si el gate vuelve a fallar.
 
 **Captura pendiente:** workflow `CI` con tests y Pint en verde, y el detalle del step de SonarCloud.
 
@@ -175,10 +177,11 @@ CLI (`lzentel`) no está vinculada a la cuenta de GitHub dueña del repositorio 
 Mientras se resuelve, el despliegue se hace subiendo el código local:
 
 ```sh
-railway up --detach --service web --message "metrics endpoint"
+railway up --detach --service web --message "hardening Dockerfile"
 ```
 
-Ese despliegue (`d6438c08-579d-4cd3-a15b-ecf8ba52b93e`) quedó en `SUCCESS` y ya incluye `/metrics`.
+El despliegue actual es `35adb858-78f4-4da9-8b5d-5876175050ed` (`SUCCESS`), con la imagen endurecida;
+el anterior, `d6438c08-579d-4cd3-a15b-ecf8ba52b93e`, correspondía al despliegue de `/metrics`.
 
 ### 6.2 Opciones para cerrar el punto
 
@@ -188,7 +191,7 @@ Ese despliegue (`d6438c08-579d-4cd3-a15b-ecf8ba52b93e`) quedó en `SUCCESS` y ya
    tests y SonarCloud, usando un `RAILWAY_TOKEN` guardado en GitHub Secrets.
 
 **Captura pendiente:** Railway → servicio `web` → Settings → Source (estado actual) y el deployment
-`d6438c08-...` en `SUCCESS`.
+`35adb858-...` en `SUCCESS`.
 
 ---
 
@@ -209,7 +212,8 @@ sh -c 'printf "%s" "$ALLOY_CONFIG" > /etc/alloy/config.alloy && alloy run /etc/a
 
 ```alloy
 prometheus.scrape "app" {
-  targets = [{ __address__ = "web.railway.internal:80" }]
+  // Railway inyecta PORT=8080; el contenedor escucha en ese puerto.
+  targets = [{ __address__ = "web.railway.internal:8080" }]
   metrics_path = "/metrics"
   forward_to = [prometheus.remote_write.grafana.receiver]
 }
@@ -227,14 +231,18 @@ prometheus.remote_write "grafana" {
 
 ### 7.3 Estado
 
-- Deployment de Alloy: `a27fbbc9-a9f2-47bd-b5cb-92cd0f094c19`, estado `SUCCESS`.
+- Deployment de Alloy: `c3c02b4c-66b4-4e66-a462-4738ffb9354e`, estado `SUCCESS`.
+- Se corrigió el target de `web.railway.internal:80` a `web.railway.internal:8080`: el dominio de
+  Railway apunta al puerto `8080` y el contenedor escucha ahí (`PORT=8080`).
 - Logs: `Alloy is running`, WAL de `prometheus.remote_write.grafana` iniciado contra
-  `https://prometheus-prod-77-prod-us-east-6.grafana.net/api/prom/push`, sin errores de scrape.
-- Verificación en Grafana Cloud: consultar `app_up` en **Explore → Prometheus**. El token de remote
-  write no tiene permiso de lectura, por eso la comprobación se hace desde la interfaz.
+  `https://prometheus-prod-77-prod-us-east-6.grafana.net/api/prom/push`.
+- Verificación en Grafana Cloud: consultar `up{job="app"}` y `app_up` en **Explore → Prometheus**. El
+  token de remote write no tiene permiso de lectura, por eso la comprobación se hace desde la
+  interfaz.
 
-**Captura pendiente:** Grafana Cloud → Explore → `app_up` (valor `1`) y un dashboard con
-`app_users_total`, `app_actividades_total`, `app_grupos_total` y `app_inscripciones_total`.
+**Captura pendiente:** Grafana Cloud → Explore → `up{job="app"}` en `1` y `app_up` en `1`, más un
+dashboard con `app_users_total`, `app_actividades_total`, `app_grupos_total` y
+`app_inscripciones_total`.
 
 ---
 
@@ -253,7 +261,9 @@ prometheus.remote_write "grafana" {
 
 ## 9. Incidente controlado
 
-**Objetivo:** comprobar que UptimeRobot detecta la caída y que Grafana registra `app_up = 0`.
+**Objetivo:** comprobar que UptimeRobot detecta la caída y que Prometheus marca el target como caído.
+La métrica adecuada es `up{job="app"} = 0` (la genera el scrape de Alloy); `app_up` es un gauge de la
+aplicación y, al no haber scrape, deja de recibir muestras y se vuelve obsoleto.
 
 **Procedimiento previsto:**
 
@@ -261,9 +271,9 @@ prometheus.remote_write "grafana" {
 2. Esperar al menos 10 minutos (UptimeRobot chequea cada 5).
 3. Verificar:
    - UptimeRobot marca **Down** y envía correo.
-   - Grafana Cloud muestra `app_up` en `0`.
+   - Grafana Cloud muestra `up{job="app"} = 0`; `app_up` deja de actualizarse.
 4. Restaurar con `railway up --detach --service web` o **Redeploy** del último deployment.
-5. Verificar que UptimeRobot vuelve a **Up** y `app_up` regresa a `1`.
+5. Verificar que UptimeRobot vuelve a **Up** y `up{job="app"}` regresa a `1`.
 
 **Timeline (completar durante la práctica):**
 
@@ -271,12 +281,12 @@ prometheus.remote_write "grafana" {
 |---|---|
 | _pendiente_ | Servicio `web` detenido |
 | _pendiente_ | UptimeRobot detecta la caída |
-| _pendiente_ | Grafana registra `app_up = 0` |
+| _pendiente_ | Grafana registra `up{job="app"} = 0` |
 | _pendiente_ | Servicio restaurado |
 | _pendiente_ | UptimeRobot y Grafana confirman recuperación |
 
-**Capturas pendientes:** UptimeRobot en **Down** (y el correo de alerta), Grafana con `app_up = 0`,
-UptimeRobot en **Up** y Grafana con `app_up = 1`.
+**Capturas pendientes:** UptimeRobot en **Down** (y el correo de alerta), Grafana con
+`up{job="app"} = 0`, UptimeRobot en **Up** y Grafana con `up{job="app"} = 1`.
 
 ---
 
@@ -286,18 +296,18 @@ Guardar en `docs/img/practica-ipds/` con estos nombres sugeridos:
 
 | Archivo | Qué debe mostrar |
 |---|---|
-| `ci-actions.png` | Workflow `CI` con tests, Pint y SonarCloud |
-| `sonarcloud.png` | Proyecto en SonarCloud (Quality Gate y cobertura) |
+| `ci-actions.png` | Workflow `CI` en verde (tests, Pint y SonarCloud) |
+| `sonarcloud.png` | Proyecto en SonarCloud (Quality Gate OK y cobertura) |
 | `metrics.png` | Salida de `/metrics` en producción |
 | `railway-source.png` | Servicio `web` → Settings → Source |
-| `railway-deploy.png` | Deployment `d6438c08-...` en `SUCCESS` |
+| `railway-deploy.png` | Deployment `35adb858-...` en `SUCCESS` |
 | `alloy-logs.png` | Logs de Alloy con `Alloy is running` y remote write |
-| `grafana-app-up.png` | Grafana Cloud Explore con `app_up = 1` |
+| `grafana-app-up.png` | Grafana Cloud Explore con `up{job="app"} = 1` y `app_up = 1` |
 | `grafana-dashboard.png` | Dashboard con las cinco métricas |
 | `uptimerobot-up.png` | Monitor en **Up** |
 | `incidente-down.png` | UptimeRobot en **Down** / correo de alerta |
-| `incidente-grafana.png` | Grafana con `app_up = 0` |
-| `incidente-recuperado.png` | UptimeRobot en **Up** y Grafana con `app_up = 1` |
+| `incidente-grafana.png` | Grafana con `up{job="app"} = 0` |
+| `incidente-recuperado.png` | UptimeRobot en **Up** y Grafana con `up{job="app"} = 1` |
 
 ---
 
@@ -330,19 +340,17 @@ railway service source connect --repo EdwinJMtz19/Actividades_Complemetarias_ITO
 
 **Logrado:**
 
-- CI con pruebas (331), Pint y cobertura para SonarCloud.
+- CI en verde con pruebas (331), Pint y cobertura para SonarCloud; el Quality Gate quedó en `OK`.
 - Endpoint `/metrics` público, probado y desplegado.
 - Imagen de producción endurecida: `COPY` explícito y ejecución como `www-data`.
-- Alloy enviando métricas a Grafana Cloud.
+- Alloy enviando métricas a Grafana Cloud (target corregido a `:8080`).
 - Monitor de disponibilidad en UptimeRobot.
 
 **Pendiente:**
 
-1. Confirmar el run de CI en verde con el Quality Gate en modo reporte y revisar el nuevo análisis
-   de SonarCloud (los hallazgos de Dockerfile y actions ya se corrigieron).
-2. Conectar la cuenta de GitHub correcta a Railway (o implementar el deploy gateado con
+1. Conectar la cuenta de GitHub correcta a Railway (o implementar el deploy gateado con
    `RAILWAY_TOKEN`) para cerrar el auto-deploy.
-3. Verificar `app_up` en Grafana Cloud y capturar el dashboard.
-4. Ejecutar el incidente controlado y completar el timeline.
-5. Agregar las capturas a `docs/img/practica-ipds/`.
-6. Actualizar `docs/bitacora.md` y `CHANGELOG.md` al cerrar la práctica.
+2. Verificar `up{job="app"}` y `app_up` en Grafana Cloud y capturar el dashboard.
+3. Ejecutar el incidente controlado y completar el timeline.
+4. Agregar las capturas a `docs/img/practica-ipds/`.
+5. Actualizar `CHANGELOG.md` si se publica una versión visible para el usuario.

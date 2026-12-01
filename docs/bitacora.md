@@ -7,6 +7,22 @@ Tipos: `sprint` · `cambio` · `fix` · `infra` · `documentación`.
 
 ---
 
+## 2026-11-30 · fix
+
+**Resumen:** El CI quedó en verde (run `46552677330`): SonarCloud pasó a `success` y el Quality Gate a `OK`; además el step es no bloqueante con `continue-on-error`. Se desplegó la imagen endurecida (`35adb858-78f4-4da9-8b5d-5876175050ed`) y se corrigió el target de Alloy de `web.railway.internal:80` a `:8080`, que es el puerto real que Railway inyecta (`PORT=8080`); Alloy se redeployó como `c3c02b4c-66b4-4e66-a462-4738ffb9354e`.
+
+**Cambios:**
+
+| Archivo | Qué cambió |
+|---|---|
+| `.github/workflows/ci.yml` | `continue-on-error: true` en SonarCloud; actions fijadas a SHA; gate en modo reporte. |
+| `docs/practica-ipds.md` | Estado del CI, deployment `35adb858`, target de Alloy `:8080` y métrica de incidente `up{job="app"}`. |
+| `docs/contexto.md`, `docs/contenedor.md` | Nota del puerto `8080` y de la ejecución como `www-data`. |
+
+**Verificación:** CI `d58d770` en verde y `SonarCloud Code Analysis` en `success`; `/up`, `/metrics` y `/login` responden 200 en producción; `/metrics` devuelve `app_up 1` con 261 usuarios, 6 actividades, 12 grupos y 242 inscripciones; deploy `web` `35adb858` y redeploy Alloy `c3c02b4c` en `SUCCESS`.
+
+---
+
 ## 2026-11-30 · infra
 
 **Resumen:** Se completó la práctica de CI/CD y observabilidad: SonarCloud quedó integrado con cobertura, `/metrics` expone gauges de la aplicación, Grafana Alloy los envía a Grafana Cloud y UptimeRobot vigila `/up`. El step de SonarCloud fallaba porque el Quality Gate exigía `Security Rating on New Code = A`; se corrigieron los hallazgos del Dockerfile y del workflow, y el gate quedó en modo reporte (`sonar.qualitygate.wait=false`). La imagen ahora usa copias explícitas y corre como `www-data`. Se agregó `docs/practica-ipds.md` con los pasos, comandos y capturas pendientes.

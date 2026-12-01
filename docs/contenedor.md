@@ -102,7 +102,9 @@ El servicio de producción es **`web`** y está disponible en:
 > https://web-production-91b7049c.up.railway.app
 
 Construye con el `Dockerfile` de `main` (`dockerfilePath=Dockerfile`), expone HTTP en el puerto que
-inyecta Railway (`PORT`) y tiene un healthcheck HTTP en `/up` con una ventana de 300 s.
+inyecta Railway (`PORT`; en producción es `8080`) y tiene un healthcheck HTTP en `/up` con una
+ventana de 300 s. La imagen corre como `www-data` y el servicio `alloy` scrapea
+`web.railway.internal:8080/metrics` para enviarlo a Grafana Cloud.
 
 **Variables que necesita** (las mismas que usa el servicio de producción, con `APP_DEBUG=false`):
 

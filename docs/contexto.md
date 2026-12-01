@@ -284,7 +284,10 @@ ajustó a mano. **Cada sprint nuevo agrega aquí sus permisos.**
   `.dockerignore` y el `docker-compose.yml` viven en `main`. El servicio `web` de Railway construye
   con el `Dockerfile` (FrankenPHP + Caddy), sirve en el puerto que inyecta `PORT`, tiene healthcheck
   HTTP en `/up` y ejecuta migraciones/seeders en `preDeployCommand`; el `startCommand` solo arranca
-  `frankenphp run`. El antiguo servicio `actividades-contenedor` queda como referencia histórica.
+  `frankenphp run`. La imagen corre como `www-data` (FrankenPHP conserva `cap_net_bind_service`),
+  usa `COPY` explícito y Railway inyecta `PORT=8080`; el servicio `alloy` scrapea
+  `web.railway.internal:8080/metrics` y lo envía a Grafana Cloud. El antiguo servicio
+  `actividades-contenedor` queda como referencia histórica.
 
 ## 7. Cuentas de prueba
 
