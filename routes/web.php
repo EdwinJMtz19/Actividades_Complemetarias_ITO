@@ -9,6 +9,7 @@ use App\Http\Controllers\DepartamentoController;
 use App\Http\Controllers\GrupoController;
 use App\Http\Controllers\HorarioController;
 use App\Http\Controllers\InscripcionController;
+use App\Http\Controllers\MetricasController;
 use App\Http\Controllers\PanelController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\ReporteController;
@@ -19,6 +20,9 @@ use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
+
+// ── Público (sin auth) ──────────────────────────────────────────────────
+Route::get('/metrics', MetricasController::class)->name('metrics');
 
 // ── Invitados ────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {

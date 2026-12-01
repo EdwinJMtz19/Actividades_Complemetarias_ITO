@@ -31,8 +31,10 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: Pruebas (deben pasar 329)
-        run: php artisan test --coverage-clover build/logs/clover.xml
+      - name: Pruebas (deben pasar 331)
+        run: |
+          mkdir -p build/logs
+          php artisan test --coverage-clover build/logs/clover.xml
 
       - name: Estilo de código (Pint)
         run: vendor/bin/pint --test

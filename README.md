@@ -79,7 +79,7 @@ Solo fuera de producción. Contraseña: `Actividades2026`
 ## Pruebas
 
 ```sh
-php artisan test             # 329 pruebas
+php artisan test             # 331 pruebas
 vendor\bin\pint --test       # estilo de código
 ```
 
