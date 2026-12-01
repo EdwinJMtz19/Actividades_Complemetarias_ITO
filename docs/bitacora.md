@@ -7,6 +7,20 @@ Tipos: `sprint` · `cambio` · `fix` · `infra` · `documentación`.
 
 ---
 
+## 2026-11-30 · infra
+
+**Resumen:** Se ejecutó el incidente controlado de la práctica IPDS: el servicio `web` se detuvo con `railway down --service web --yes` a las 19:33:34 (UTC-6) y permaneció caído hasta las 19:46:02; `/up` y `/metrics` respondieron 404 durante la ventana. Se restauró con `railway up --detach --service web`; el deployment `90b15478-75f0-4443-bb69-ad12784a0308` quedó en `SUCCESS` y la aplicación volvió a responder 200. UptimeRobot y Grafana deben registrar la caída (`up{job="app"} = 0`) y la recuperación; las capturas quedan pendientes.
+
+**Cambios:**
+
+| Archivo | Qué cambió |
+|---|---|
+| `docs/practica-ipds.md` | Timeline real del incidente, deployment de restauración y métrica `up{job="app"}`. |
+
+**Verificación:** `/up`, `/metrics` y `/login` en 200 después de la restauración; `/metrics` devuelve `app_up 1` con los mismos conteos; deploy `90b15478` en `SUCCESS`. Capturas de UptimeRobot/Grafana pendientes.
+
+---
+
 ## 2026-11-30 · fix
 
 **Resumen:** El CI quedó en verde (run `46552677330`): SonarCloud pasó a `success` y el Quality Gate a `OK`; además el step es no bloqueante con `continue-on-error`. Se desplegó la imagen endurecida (`35adb858-78f4-4da9-8b5d-5876175050ed`) y se corrigió el target de Alloy de `web.railway.internal:80` a `:8080`, que es el puerto real que Railway inyecta (`PORT=8080`); Alloy se redeployó como `c3c02b4c-66b4-4e66-a462-4738ffb9354e`.

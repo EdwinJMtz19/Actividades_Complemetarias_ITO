@@ -180,8 +180,9 @@ Mientras se resuelve, el despliegue se hace subiendo el código local:
 railway up --detach --service web --message "hardening Dockerfile"
 ```
 
-El despliegue actual es `35adb858-78f4-4da9-8b5d-5876175050ed` (`SUCCESS`), con la imagen endurecida;
-el anterior, `d6438c08-579d-4cd3-a15b-ecf8ba52b93e`, correspondía al despliegue de `/metrics`.
+El despliegue endurecido inicial fue `35adb858-78f4-4da9-8b5d-5876175050ed` (`SUCCESS`); tras el
+incidente controlado quedó `90b15478-75f0-4443-bb69-ad12784a0308`. El anterior a la práctica,
+`d6438c08-579d-4cd3-a15b-ecf8ba52b93e`, correspondía al despliegue de `/metrics`.
 
 ### 6.2 Opciones para cerrar el punto
 
@@ -191,7 +192,7 @@ el anterior, `d6438c08-579d-4cd3-a15b-ecf8ba52b93e`, correspondía al despliegue
    tests y SonarCloud, usando un `RAILWAY_TOKEN` guardado en GitHub Secrets.
 
 **Captura pendiente:** Railway → servicio `web` → Settings → Source (estado actual) y el deployment
-`35adb858-...` en `SUCCESS`.
+`90b15478-...` en `SUCCESS`.
 
 ---
 
@@ -265,25 +266,24 @@ dashboard con `app_users_total`, `app_actividades_total`, `app_grupos_total` y
 La métrica adecuada es `up{job="app"} = 0` (la genera el scrape de Alloy); `app_up` es un gauge de la
 aplicación y, al no haber scrape, deja de recibir muestras y se vuelve obsoleto.
 
-**Procedimiento previsto:**
+**Procedimiento ejecutado:**
 
-1. Detener el deployment del servicio `web` (Railway → Remove latest deployment, o `railway down`).
-2. Esperar al menos 10 minutos (UptimeRobot chequea cada 5).
-3. Verificar:
-   - UptimeRobot marca **Down** y envía correo.
-   - Grafana Cloud muestra `up{job="app"} = 0`; `app_up` deja de actualizarse.
-4. Restaurar con `railway up --detach --service web` o **Redeploy** del último deployment.
-5. Verificar que UptimeRobot vuelve a **Up** y `up{job="app"}` regresa a `1`.
+1. `railway down --service web --yes` a las **19:33:34 (UTC-6)**.
+2. `/up` y `/metrics` respondieron **404** (Railway sin deployment) durante ~12 minutos.
+3. `railway up --detach --service web --message "restore after incident"` a las **19:45:09**.
+4. Deployment `90b15478-75f0-4443-bb69-ad12784a0308` en `SUCCESS` a las **19:45:53**.
+5. `/up`, `/metrics` y `/login` volvieron a **200** a las **19:46:02**; `app_up` regresó a `1`.
 
-**Timeline (completar durante la práctica):**
+**Timeline:**
 
-| Hora | Evento |
+| Hora (UTC-6) | Evento |
 |---|---|
-| _pendiente_ | Servicio `web` detenido |
-| _pendiente_ | UptimeRobot detecta la caída |
-| _pendiente_ | Grafana registra `up{job="app"} = 0` |
-| _pendiente_ | Servicio restaurado |
-| _pendiente_ | UptimeRobot y Grafana confirman recuperación |
+| 19:33:34 | Servicio `web` detenido; `/up` y `/metrics` responden 404 |
+| ~19:35–19:40 | UptimeRobot detecta la caída y envía el correo (pendiente de captura) |
+| 19:34–19:46 | Grafana registra `up{job="app"} = 0` (pendiente de captura) |
+| 19:45:09 | Inicio de restauración con `railway up` |
+| 19:45:53 | Deployment `90b15478-...` en `SUCCESS` |
+| 19:46:02 | `/up`, `/metrics` y `/login` en 200; `app_up = 1` |
 
 **Capturas pendientes:** UptimeRobot en **Down** (y el correo de alerta), Grafana con
 `up{job="app"} = 0`, UptimeRobot en **Up** y Grafana con `up{job="app"} = 1`.
@@ -300,7 +300,7 @@ Guardar en `docs/img/practica-ipds/` con estos nombres sugeridos:
 | `sonarcloud.png` | Proyecto en SonarCloud (Quality Gate OK y cobertura) |
 | `metrics.png` | Salida de `/metrics` en producción |
 | `railway-source.png` | Servicio `web` → Settings → Source |
-| `railway-deploy.png` | Deployment `35adb858-...` en `SUCCESS` |
+| `railway-deploy.png` | Deployment `90b15478-...` en `SUCCESS` |
 | `alloy-logs.png` | Logs de Alloy con `Alloy is running` y remote write |
 | `grafana-app-up.png` | Grafana Cloud Explore con `up{job="app"} = 1` y `app_up = 1` |
 | `grafana-dashboard.png` | Dashboard con las cinco métricas |
@@ -345,12 +345,13 @@ railway service source connect --repo EdwinJMtz19/Actividades_Complemetarias_ITO
 - Imagen de producción endurecida: `COPY` explícito y ejecución como `www-data`.
 - Alloy enviando métricas a Grafana Cloud (target corregido a `:8080`).
 - Monitor de disponibilidad en UptimeRobot.
+- Incidente controlado ejecutado: `web` caído del 19:33:34 al 19:46:02 (UTC-6), con restauración
+  en `SUCCESS`.
 
 **Pendiente:**
 
 1. Conectar la cuenta de GitHub correcta a Railway (o implementar el deploy gateado con
    `RAILWAY_TOKEN`) para cerrar el auto-deploy.
 2. Verificar `up{job="app"}` y `app_up` en Grafana Cloud y capturar el dashboard.
-3. Ejecutar el incidente controlado y completar el timeline.
-4. Agregar las capturas a `docs/img/practica-ipds/`.
-5. Actualizar `CHANGELOG.md` si se publica una versión visible para el usuario.
+3. Agregar las capturas a `docs/img/practica-ipds/`.
+4. Actualizar `CHANGELOG.md` si se publica una versión visible para el usuario.
