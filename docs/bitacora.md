@@ -7,6 +7,20 @@ Tipos: `sprint` · `cambio` · `fix` · `infra` · `documentación`.
 
 ---
 
+## 2026-11-30 · fix
+
+**Resumen:** Se corrigió la consulta de Grafana para el target de Prometheus: el label `job` que genera Alloy es el nombre completo del componente (`prometheus.scrape.app`), no `app`, así que `up{job="app"}` no devolvía datos. La consulta que funciona es `up{instance="web.railway.internal:8080"}`; `app_up` sigue devolviendo `1`.
+
+**Cambios:**
+
+| Archivo | Qué cambió |
+|---|---|
+| `docs/practica-ipds.md` | Consultas de Grafana y capturas de incidente actualizadas a `up{instance="web.railway.internal:8080"}`. |
+
+**Verificación:** En Grafana Cloud, `up{instance="web.railway.internal:8080"}` devuelve `1`; `up{job="app"}` no devuelve datos; `app_up` devuelve `1`.
+
+---
+
 ## 2026-11-30 · infra
 
 **Resumen:** Se cerró el auto-deploy de Railway. Tras vincular la cuenta de GitHub en Railway, `railway service source connect --repo EdwinJMtz19/Actividades_Complemetarias_ITO --branch main --service web` dejó el servicio `web` conectado al repositorio. El primer deploy automático (`1776fa5a-fa98-4787-a079-07ac3923640a`) desplegó el commit `9104a26` y quedó en `SUCCESS`; `/up`, `/metrics` y `/login` responden 200.

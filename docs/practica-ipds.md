@@ -236,9 +236,11 @@ prometheus.remote_write "grafana" {
 - Data source de Prometheus en Grafana Cloud configurado con un token de lectura (`metrics:read`)
   generado en Prometheus → Details → Password → **Generate now**; es independiente del token de
   escritura que usa Alloy.
-- Verificación en Grafana Cloud: consultar `up{job="app"}` y `app_up` en **Explore → Prometheus**.
+- Verificación en Grafana Cloud: consultar `up{instance="web.railway.internal:8080"}` y `app_up` en
+  **Explore → Prometheus**. El label `job` por defecto de Alloy es el nombre completo del componente
+  (`prometheus.scrape.app`), no `app`; por eso la consulta estable usa `instance`.
 
-**Captura pendiente:** Grafana Cloud → Explore → `up{job="app"}` en `1` y `app_up` en `1`, más un
+**Captura pendiente:** Grafana Cloud → Explore → `up{instance="web.railway.internal:8080"}` en `1` y `app_up` en `1`, más un
 dashboard con `app_users_total`, `app_actividades_total`, `app_grupos_total` y
 `app_inscripciones_total`.
 
@@ -260,7 +262,7 @@ dashboard con `app_users_total`, `app_actividades_total`, `app_grupos_total` y
 ## 9. Incidente controlado
 
 **Objetivo:** comprobar que UptimeRobot detecta la caída y que Prometheus marca el target como caído.
-La métrica adecuada es `up{job="app"} = 0` (la genera el scrape de Alloy); `app_up` es un gauge de la
+La métrica adecuada es `up{instance="web.railway.internal:8080"} = 0` (la genera el scrape de Alloy); `app_up` es un gauge de la
 aplicación y, al no haber scrape, deja de recibir muestras y se vuelve obsoleto.
 
 **Procedimiento ejecutado:**
@@ -277,13 +279,13 @@ aplicación y, al no haber scrape, deja de recibir muestras y se vuelve obsoleto
 |---|---|
 | 19:33:34 | Servicio `web` detenido; `/up` y `/metrics` responden 404 |
 | ~19:35–19:40 | UptimeRobot detecta la caída y envía el correo (pendiente de captura) |
-| 19:34–19:46 | Grafana registra `up{job="app"} = 0` (pendiente de captura) |
+| 19:34–19:46 | Grafana registra `up{instance="web.railway.internal:8080"} = 0` (pendiente de captura) |
 | 19:45:09 | Inicio de restauración con `railway up` |
 | 19:45:53 | Deployment `90b15478-...` en `SUCCESS` |
 | 19:46:02 | `/up`, `/metrics` y `/login` en 200; `app_up = 1` |
 
 **Capturas pendientes:** UptimeRobot en **Down** (y el correo de alerta), Grafana con
-`up{job="app"} = 0`, UptimeRobot en **Up** y Grafana con `up{job="app"} = 1`.
+`up{instance="web.railway.internal:8080"} = 0`, UptimeRobot en **Up** y Grafana con `up{instance="web.railway.internal:8080"} = 1`.
 
 ---
 
@@ -299,12 +301,12 @@ Guardar en `docs/img/practica-ipds/` con estos nombres sugeridos:
 | `railway-source.png` | Servicio `web` → Settings → Source |
 | `railway-deploy.png` | Deployment `1776fa5a-...` en `SUCCESS` |
 | `alloy-logs.png` | Logs de Alloy con `Alloy is running` y remote write |
-| `grafana-app-up.png` | Grafana Cloud Explore con `up{job="app"} = 1` y `app_up = 1` |
+| `grafana-app-up.png` | Grafana Cloud Explore con `up{instance="web.railway.internal:8080"} = 1` y `app_up = 1` |
 | `grafana-dashboard.png` | Dashboard con las cinco métricas |
 | `uptimerobot-up.png` | Monitor en **Up** |
 | `incidente-down.png` | UptimeRobot en **Down** / correo de alerta |
-| `incidente-grafana.png` | Grafana con `up{job="app"} = 0` |
-| `incidente-recuperado.png` | UptimeRobot en **Up** y Grafana con `up{job="app"} = 1` |
+| `incidente-grafana.png` | Grafana con `up{instance="web.railway.internal:8080"} = 0` |
+| `incidente-recuperado.png` | UptimeRobot en **Up** y Grafana con `up{instance="web.railway.internal:8080"} = 1` |
 
 ---
 
@@ -349,6 +351,6 @@ railway service source connect --repo EdwinJMtz19/Actividades_Complemetarias_ITO
 
 **Pendiente:**
 
-1. Verificar `up{job="app"}` y `app_up` en Grafana Cloud y capturar el dashboard.
+1. Verificar `up{instance="web.railway.internal:8080"}` y `app_up` en Grafana Cloud y capturar el dashboard.
 2. Agregar las capturas a `docs/img/practica-ipds/`.
 3. Actualizar `CHANGELOG.md` si se publica una versión visible para el usuario.
